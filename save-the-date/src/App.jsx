@@ -27,17 +27,22 @@ export default function App() {
 
     const weddingDate = new Date('2026-12-26T14:00:00').getTime();
     
-    const interval = setInterval(() => {
-      const now = new Date().getTime();
-      const diff = weddingDate - now;
+    const updateCountdown = () => {
+      const diff = weddingDate - new Date().getTime();
       if (diff > 0) {
         setTimeLeft({
           days: Math.floor(diff / (1000 * 60 * 60 * 24)),
           hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
           minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
         });
+      } else {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0 });
       }
-    }, 1000);
+    };
+
+    updateCountdown();
+    // On ne recalcule que chaque minute (l'affichage ne descend pas en secondes)
+    const interval = setInterval(updateCountdown, 60 * 1000);
     return () => clearInterval(interval);
   }, []);
 
@@ -81,7 +86,7 @@ const handleResponse = (reponse) => {
 
   return (
     <div 
-      className="relative min-h-screen w-full bg-cover bg-top bg-no-repeat fixed flex flex-col justify-center items-center font-sans"
+      className="relative min-h-screen w-full bg-cover bg-top bg-no-repeat flex flex-col justify-center items-center font-sans"
       style={{ 
         backgroundImage:"url('./prewedding0119.jpg')", //"url('https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=2070&auto=format&fit=crop')",
         backgroundAttachment: "fixed"

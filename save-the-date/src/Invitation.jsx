@@ -16,9 +16,9 @@ export default function Invitation() {
 
   return (
     <div 
-      className="relative min-h-screen w-full bg-cover bg-center bg-no-repeat fixed flex flex-col items-center font-sans overflow-y-auto pb-12"
+      className="relative min-h-screen w-full bg-cover bg-center bg-no-repeat flex flex-col items-center font-sans overflow-y-auto pb-12"
       style={{ 
-        backgroundImage: "url('./wedding.png')", // Garde le chemin de ta photo
+        backgroundImage: "url('./wedding.jpg')", // Garde le chemin de ta photo
         backgroundAttachment: "fixed"
       }}
     >
@@ -120,7 +120,7 @@ export default function Invitation() {
               {/* Image du QR Code générée dynamiquement */}
               <div className="bg-[#FAF8F5] p-3 rounded-2xl shadow-inner mb-4 transition-transform hover:scale-105 duration-300">
                 <img 
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${guestName}&color=2a3026`} 
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(guestId || guestName)}&color=2a3026`}
                   alt="QR Code d'accès" 
                   className="w-32 h-32 md:w-40 md:h-40 opacity-90"
                 />
