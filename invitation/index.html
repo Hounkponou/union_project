@@ -81,6 +81,7 @@
   .dress{margin-top:16px;background:rgba(140,160,106,.12);border:1px solid rgba(83,102,58,.25);border-radius:16px;padding:20px;text-align:center}
   .dress .h{font-family:var(--sans);font-weight:600;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--sage-deep)}
   .dress p{font-family:var(--disp);font-style:italic;font-size:17px;color:var(--ink);margin:8px 0 0}
+  .gift-band p{font-weight:500;font-size:16px;line-height:1.5;max-width:46ch;margin-left:auto;margin-right:auto}
 
   .actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:30px}
   .btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;cursor:pointer;border:none;transition:all .25s ease}
@@ -104,7 +105,7 @@
   /* ===== CARTE D'INVITATION v2 (exemplaire de téléchargement, hors écran) ===== */
   #dlcard{position:absolute;left:-10000px;top:0;width:600px;min-height:800px;overflow:hidden;
     background-color:#FCF9F2;display:flex;flex-direction:column;justify-content:space-between;
-    padding:44px 44px 46px;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;color:#2C332D}
+    padding:30px 44px 44px;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;color:#2C332D}
   #dlcard *{margin:0;padding:0;box-sizing:border-box}
   #dlcard .bg-photo{position:absolute;inset:0;background-image:url('img/couple-bw.jpg');background-size:cover;background-position:center 22%;opacity:.30;filter:sepia(15%) contrast(95%);z-index:0}
   #dlcard .bg-overlay{position:absolute;inset:0;background:radial-gradient(circle at center, rgba(252,249,242,.20) 0%, rgba(252,249,242,.56) 100%);z-index:1}
@@ -123,15 +124,15 @@
   #dlcard .couple-names .name{display:block;font-size:40px;font-style:italic;font-weight:600;line-height:1.05;color:#4A7291}
   #dlcard .couple-names .ampersand{display:inline-block;font-size:23px;font-style:italic;color:#9C834B;margin:2px 0}
   #dlcard .invite-phrase{font-size:18px;line-height:1.35;color:#2C332D;max-width:340px;margin:0 auto 8px}
-  #dlcard .events-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:2px 0 8px}
+  #dlcard .events-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:8px 0 16px}
   #dlcard .event-block h3{font-size:20px;font-weight:700;color:#6E856B;margin-bottom:4px}
   #dlcard .event-block .time{font-size:17.5px;font-weight:600;color:#4A7291;margin-bottom:3px}
   #dlcard .event-block .venue{font-size:16.8px;line-height:1.3;color:#2C332D}
   #dlcard .maps-link{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:14px;font-weight:600;color:#4A7291;text-decoration:none;border-bottom:1px solid #7FA7C4;padding-bottom:1px}
-  #dlcard .bible-verse{font-size:16.3px;font-style:italic;line-height:1.4;color:#2C332D;max-width:390px;margin:0 auto 8px}
+  #dlcard .bible-verse{font-size:16.3px;font-style:italic;line-height:1.4;color:#2C332D;max-width:390px;margin:0 auto 16px}
   #dlcard .bible-verse cite{font-style:normal;font-size:14px;color:#525B54}
-  #dlcard .gift-note{font-family:var(--disp);font-style:italic;font-weight:500;font-size:13px;line-height:1.45;color:#3A423C;max-width:430px;margin:0 auto 8px}
-  #dlcard .logistics-row{display:flex;justify-content:space-between;align-items:center;padding:0 8px;margin-bottom:10px}
+  #dlcard .gift-note{font-family:var(--disp);font-style:italic;font-weight:500;font-size:13px;line-height:1.45;color:#3A423C;max-width:430px;margin:6px auto 16px}
+  #dlcard .logistics-row{display:flex;justify-content:space-between;align-items:center;padding:0 8px;margin-bottom:18px}
   #dlcard .qr-box{display:flex;align-items:center;gap:10px;text-align:left}
   #dlcard .qr-c{width:72px;height:72px;padding:4px;background:#fff;border:1px solid #9EB39B;border-radius:3px}
   #dlcard .qr-c canvas,#dlcard .qr-c img{width:72px !important;height:72px !important;display:block}
@@ -228,12 +229,17 @@
           <p class="qr-id" id="g-id"></p>
         </div>
 
-        <p class="gift">Votre présence participe à notre bonheur. Pour celles et ceux qui souhaiteraient nous faire un présent, une enveloppe nous sera précieuse pour préparer notre installation.</p>
         <p class="verse">« Par-dessus tout, revêtez-vous de l'amour, qui est le lien de la perfection. »
           <cite>Colossiens 3.14</cite></p>
       </div>
       <div class="flowers"><img src="img/flowers.jpg" alt="Roses ivoire, delphinium bleu et eucalyptus"></div>
     </section>
+
+    <!-- ===== PARTICIPATION ===== -->
+    <div class="dress gift-band">
+      <div class="h">Votre présence</div>
+      <p>Votre présence participe à notre bonheur. Pour celles et ceux qui souhaiteraient nous faire un présent, une enveloppe nous sera précieuse pour préparer notre installation.</p>
+    </div>
 
     <!-- ===== PROGRAMME ===== -->
     <div class="program">
