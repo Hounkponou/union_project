@@ -10,7 +10,7 @@
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Archivo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Archivo:wght@300;400;500;600&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme:light;
@@ -99,8 +99,47 @@
   .cardov-act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
   .cardov-act .btn{padding:13px 24px}
 
-  /* ===== CARTE D'INVITATION — FORMAT PAYSAGE (téléchargement) ===== */
-  #dlcard{position:absolute;left:-10000px;top:0;width:1200px;height:800px;background:#F3EDDF;color:var(--ink);font-family:var(--sans);overflow:hidden}
+  /* ===== CARTE D'INVITATION v2 (exemplaire de téléchargement, hors écran) ===== */
+  #dlcard{position:absolute;left:-10000px;top:0;width:600px;min-height:800px;overflow:hidden;
+    background-color:#FCF9F2;display:flex;flex-direction:column;justify-content:space-between;
+    padding:44px 44px 46px;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;color:#2C332D}
+  #dlcard *{margin:0;padding:0;box-sizing:border-box}
+  #dlcard .bg-photo{position:absolute;inset:0;background-image:url('img/couple-bw.jpg');background-size:cover;background-position:center 22%;opacity:.30;filter:sepia(15%) contrast(95%);z-index:0}
+  #dlcard .bg-overlay{position:absolute;inset:0;background:radial-gradient(circle at center, rgba(252,249,242,.20) 0%, rgba(252,249,242,.56) 100%);z-index:1}
+  #dlcard .border-outer{position:absolute;inset:16px;border:1.5px solid #9C834B;z-index:2}
+  #dlcard .border-inner{position:absolute;inset:22px;border:1px solid #7FA7C4;z-index:2}
+  #dlcard .decor{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+  #dlcard .content{position:relative;z-index:4;display:flex;flex-direction:column;height:100%;justify-content:space-between}
+  #dlcard .rings-icon{width:112px;height:70px;margin:0 auto 2px;display:block}
+  #dlcard .title-invitation{font-family:'Cinzel',serif;font-size:28px;font-weight:600;letter-spacing:.22em;color:#9C834B;margin-bottom:6px}
+  #dlcard .flourish{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+  #dlcard .flourish .ln{width:46px;height:1px;background:#9C834B;opacity:.5}
+  #dlcard .flourish .dia{width:6px;height:6px;background:#9C834B;transform:rotate(45deg)}
+  #dlcard .guest-name{font-size:23px;font-style:italic;font-weight:600;color:#2C332D;margin-bottom:8px}
+  #dlcard .wedding-date{font-size:26px;font-weight:700;letter-spacing:.03em;color:#2C332D;margin-bottom:6px}
+  #dlcard .couple-names{margin:2px 0 8px}
+  #dlcard .couple-names .name{display:block;font-size:40px;font-style:italic;font-weight:600;line-height:1.05;color:#4A7291}
+  #dlcard .couple-names .ampersand{display:inline-block;font-size:23px;font-style:italic;color:#9C834B;margin:2px 0}
+  #dlcard .invite-phrase{font-size:18px;line-height:1.35;color:#2C332D;max-width:340px;margin:0 auto 8px}
+  #dlcard .events-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:2px 0 8px}
+  #dlcard .event-block h3{font-size:20px;font-weight:700;color:#6E856B;margin-bottom:4px}
+  #dlcard .event-block .time{font-size:17.5px;font-weight:600;color:#4A7291;margin-bottom:3px}
+  #dlcard .event-block .venue{font-size:16.8px;line-height:1.3;color:#2C332D}
+  #dlcard .maps-link{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:14px;font-weight:600;color:#4A7291;text-decoration:none;border-bottom:1px solid #7FA7C4;padding-bottom:1px}
+  #dlcard .bible-verse{font-size:16.3px;font-style:italic;line-height:1.4;color:#2C332D;max-width:390px;margin:0 auto 8px}
+  #dlcard .bible-verse cite{font-style:normal;font-size:14px;color:#525B54}
+  #dlcard .logistics-row{display:flex;justify-content:space-between;align-items:center;padding:0 8px;margin-bottom:10px}
+  #dlcard .qr-box{display:flex;align-items:center;gap:10px;text-align:left}
+  #dlcard .qr-c{width:72px;height:72px;padding:4px;background:#fff;border:1px solid #9EB39B;border-radius:3px}
+  #dlcard .qr-c canvas,#dlcard .qr-c img{width:72px !important;height:72px !important;display:block}
+  #dlcard .qr-info{font-family:'Montserrat',sans-serif;font-size:10.9px;line-height:1.45;color:#2C332D}
+  #dlcard .qr-info strong{display:block;font-weight:600;letter-spacing:.04em}
+  #dlcard .table-badge{background-color:rgba(252,249,242,.92);border:1px solid #9C834B;outline:1px solid #7FA7C4;outline-offset:-4px;border-radius:4px;padding:8px 20px;font-size:18px;font-weight:600;color:#2C332D;white-space:nowrap}
+  #dlcard .footer-monogram{margin-top:auto}
+  #dlcard .monogram{font-family:'Cinzel',serif;font-size:17.5px;font-weight:600;letter-spacing:.25em;color:#9C834B;margin-bottom:4px}
+  #dlcard .monogram span{color:#4A7291}
+  #dlcard .families{font-family:'Montserrat',sans-serif;font-size:10.4px;font-weight:500;letter-spacing:.22em;color:#525B54}
+  /* --- (anciennes règles paysage ci-dessous, inutilisées par le nouveau balisage) --- */
   #dlcard .f1{position:absolute;inset:18px;border:1.5px solid var(--sage-deep);border-radius:2px}
   #dlcard .f2{position:absolute;inset:27px;border:1px solid rgba(83,102,58,.35);border-radius:2px}
   #dlcard .cnr{position:absolute;width:150px;height:150px;z-index:3}
@@ -212,50 +251,58 @@
     </div>
 
     <div class="actions">
-      <button class="btn btn-primary" id="dl">Télécharger la carte</button>
+      <button class="btn btn-primary" id="dl-png">Télécharger (PNG)</button>
+      <button class="btn btn-ghost" id="dl-pdf">Télécharger (PDF)</button>
       <a class="btn btn-ghost" id="cal" href="mariage.ics">Ajouter au calendrier</a>
     </div>
 
     <p class="foot">Au plaisir de vous y retrouver · E &amp; E</p>
 
-    <!-- ===== CARTE D'INVITATION (téléchargement, format paysage) ===== -->
+    <!-- ===== EXEMPLAIRE CACHÉ (génération PNG/PDF, carte v2) ===== -->
     <div id="dlcard" aria-hidden="true">
-      <div class="f1"></div><div class="f2"></div>
-      <img class="cnr tl" src="img/corner-tl.png" alt="">
-      <img class="cnr tr" src="img/corner-tr.png" alt="">
-      <img class="cnr bl" src="img/corner-bl.png" alt="">
-      <img class="cnr br" src="img/corner-br.png" alt="">
-      <div class="in">
-        <div class="main">
-          <div class="left">
-            <div class="ph"><img src="img/couple-bw.jpg" alt=""></div>
-            <div class="label"><span class="ln"></span>Invitation officielle<span class="ln"></span></div>
+      <div class="bg-photo"></div>
+      <div class="bg-overlay"></div>
+      <div class="border-outer"></div>
+      <div class="border-inner"></div>
+      <canvas class="decor"></canvas>
+      <div class="content">
+        <header>
+          <canvas class="rings-icon"></canvas>
+          <h1 class="title-invitation">INVITATION</h1>
+          <div class="flourish"><span class="ln"></span><span class="dia"></span><span class="ln"></span></div>
+          <p class="guest-name" id="dl-guest">Cher(e)(s) —</p>
+        </header>
+        <section>
+          <p class="wedding-date">Samedi 26 Décembre 2026</p>
+          <div class="couple-names"><span class="name">Ella</span><span class="ampersand">&amp;</span><span class="name">Emmanuel</span></div>
+          <p class="invite-phrase">ont la joie de vous inviter<br>à partager le bonheur de leur union</p>
+        </section>
+        <section class="events-grid">
+          <div class="event-block">
+            <h3>Bénédiction nuptiale</h3>
+            <p class="time">15h00</p>
+            <p class="venue">Église Saint-Jean<br>de Gbégamey · Cotonou</p>
+            <a class="maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=%C3%89glise%20Saint-Jean%20de%20Gb%C3%A9gamey%2C%20Cotonou%2C%20B%C3%A9nin">📍 Voir sur Maps</a>
           </div>
-          <div class="right">
-            <img class="wm" src="img/rings-wm.png" alt="">
-            <h2 class="names">Ella <span class="amp">&amp;</span> Emmanuel</h2>
-            <p class="greet"><span class="lbl">Cher(e)</span> <b id="dl-nom">—</b></p>
-            <p class="conv">C'est avec joie que nous vous convions à célébrer notre union.</p>
-            <div class="hr"><span class="l"></span><span class="d"></span><span class="l"></span></div>
-            <div class="date">Samedi 26 Décembre 2026</div>
-            <div class="city">Cotonou · Bénin</div>
-            <div class="boxes">
-              <div class="box">PLACES : <b id="dl-places">—</b></div>
-              <div class="box">TABLE : <b id="dl-table">—</b></div>
-            </div>
-            <div class="sub">
-              <div class="qrb"><div id="dl-qr"></div></div>
-              <div class="qrt"><b id="dl-ref">RÉF.</b>Présentez ce code à l'entrée</div>
-              <div class="times">
-                <div class="r"><span class="h">15H00</span><span>—</span><span class="e">Cérémonie</span></div>
-                <div class="l"><img class="pin" src="img/pin.png" alt="">Église Saint-Jean de Gbégamey</div>
-                <div class="r"><span class="h">18H00</span><span>—</span><span class="e">Réception</span></div>
-                <div class="l"><img class="pin" src="img/pin.png" alt="">Le Palais des Anges, Fidjrossè</div>
-              </div>
-            </div>
+          <div class="event-block">
+            <h3>Réception</h3>
+            <p class="time">19h00</p>
+            <p class="venue">Le Palais des Anges<br>Fidjrossè · Cotonou</p>
+            <a class="maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=Le%20Palais%20des%20Anges%2C%20Fidjross%C3%A8%2C%20Cotonou%2C%20B%C3%A9nin">📍 Voir sur Maps</a>
           </div>
-        </div>
-        <div class="foot"><span class="ln"></span><span class="t"><b>DRESS CODE</b> &nbsp;·&nbsp; Chic &amp; élégant</span><span class="ln"></span></div>
+        </section>
+        <blockquote class="bible-verse">Par-dessus tout, revêtez-vous de l'amour,<br>qui est le lien de la perfection. <cite>Colossiens 3,14</cite></blockquote>
+        <section class="logistics-row">
+          <div class="qr-box">
+            <div class="qr-c" id="dl-qr"></div>
+            <div class="qr-info"><strong id="dl-ref">RÉF. —</strong>Présentez ce code<br>à l'entrée</div>
+          </div>
+          <div class="table-badge" id="dl-table">Table : —</div>
+        </section>
+        <footer class="footer-monogram">
+          <p class="monogram">E <span>&amp;</span> E</p>
+          <p class="families">ODOUNHARO &amp; HOUNKPONOU</p>
+        </footer>
       </div>
     </div>
   </div>
@@ -265,6 +312,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* ============================================================
    CONFIG — À COMPLÉTER
@@ -295,24 +343,22 @@ function render(guest){
   if(guest.date) document.getElementById("g-date").textContent = guest.date;
   if(guest.ville) document.getElementById("g-ville").textContent = guest.ville;
 
-  // badges — carte web
+  // badges — carte web (sans « Places »)
   var bw = "";
-  if(guest.places) bw += '<span class="badge"><span class="lbl">Places</span>'+guest.places+'</span>';
   if(guest.table)  bw += '<span class="badge"><span class="lbl">Table</span>'+guest.table+'</span>';
   if(guest.categorie) bw += '<span class="badge"><span class="lbl">Catégorie</span>'+guest.categorie+'</span>';
   document.getElementById("g-badges").innerHTML = bw;
 
-  // carte téléchargeable : nom + places/table
-  document.getElementById("dl-nom").textContent = guest.nom;
-  document.getElementById("dl-places").textContent = guest.places || "—";
-  document.getElementById("dl-table").textContent = guest.table || "—";
+  // carte téléchargeable (v2) : accroche neutre + table
+  document.getElementById("dl-guest").textContent = "Cher(e)(s) " + guest.nom;
+  document.getElementById("dl-table").textContent = "Table : " + (guest.table || "—");
 
   // QR (encode le lien de pointage) — carte web ET carte téléchargeable
   var code = guest.id || id;
   if(code){
     var qrUrl = location.origin + "/checkin.html?id=" + encodeURIComponent(code);
     new QRCode(document.getElementById("qr"),    { text: qrUrl, width:150, height:150, colorDark:"#2a3026", colorLight:"#ffffff", correctLevel: QRCode.CorrectLevel.M });
-    new QRCode(document.getElementById("dl-qr"), { text: qrUrl, width:118, height:118, colorDark:"#2a3026", colorLight:"#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    new QRCode(document.getElementById("dl-qr"), { text: qrUrl, width:140, height:140, colorDark:"#2a3026", colorLight:"#ffffff", correctLevel: QRCode.CorrectLevel.M });
     document.getElementById("g-id").textContent = "RÉF. " + code;
     document.getElementById("dl-ref").textContent = "RÉF. " + code;
   } else {
@@ -321,110 +367,165 @@ function render(guest){
 
   hide(document.getElementById("loading"));
   show(document.getElementById("content"));
-  setTimeout(preparerCarte, 400); // pré-génère la carte en tâche de fond (clic de téléchargement instantané)
-  if(params.get("dl") === "1"){ setTimeout(function(){ telechargerCarte(false); }, 1200); } // auto-téléchargement (lien ?id=...&dl=1)
+
+  preparerDecor();                                   // peint le décor (alliances + feuillage) de la carte à télécharger
+  setTimeout(preparerCarte, 500);                    // pré-génère l'image (clic instantané)
+  if(params.get("dl") === "1"){ setTimeout(function(){ telechargerPNG(); }, 1400); }
 }
 
-// ===== Téléchargement / partage de la carte =====
-var carteBlob = null, carteFname = "Invitation.png";
+/* ---- Décor de la carte de téléchargement : alliances 3D + feuillage aquarelle ---- */
+var _imgsPret=null, _imgAll=null, _imgRef=null;
+function chargerImagesDecor(){
+  if(!_imgsPret){
+    function L(src){ return new Promise(function(res){ var i=new Image(); i.crossOrigin="anonymous"; i.onload=function(){res(i)}; i.onerror=function(){res(null)}; i.src=src; }); }
+    _imgsPret = Promise.all([L("img/alliances.jpg"), L("img/ref15.webp")]).then(function(a){ _imgAll=a[0]; _imgRef=a[1]; });
+  }
+  return _imgsPret;
+}
+async function preparerDecor(){
+  try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(e){}
+  await chargerImagesDecor();
+  dessinerDecor(document.getElementById("dlcard"));
+}
+function dessinerDecor(root){
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  var rc = root.querySelector(".rings-icon");
+  if(rc && _imgAll){
+    rc.width=Math.round(rc.offsetWidth*dpr); rc.height=Math.round(rc.offsetHeight*dpr);
+    var rx=rc.getContext("2d"), RW=rc.width, RH=rc.height, al=_imgAll;
+    var sx=700, sy=486, sw=600, sh=380;
+    var tmp=document.createElement("canvas"); tmp.width=sw; tmp.height=sh;
+    var tx=tmp.getContext("2d"); tx.drawImage(al, sx,sy,sw,sh, 0,0, sw,sh);
+    var tim=tx.getImageData(0,0,sw,sh), td=tim.data;
+    for(var k=0;k<td.length;k+=4){
+      var rr=td[k],gg=td[k+1],bb=td[k+2];
+      var lum=0.299*rr+0.587*gg+0.114*bb, sat=Math.max(rr,gg,bb)-Math.min(rr,gg,bb);
+      if(lum>206 && sat<34) td[k+3]=Math.max(0, Math.round(255*(232-lum)/26));
+    }
+    tx.putImageData(tim,0,0);
+    tx.globalCompositeOperation="destination-in";
+    var fg=tx.createRadialGradient(sw/2,sh/2,sh*0.16, sw/2,sh/2,sh*0.56);
+    fg.addColorStop(0,"rgba(0,0,0,1)"); fg.addColorStop(0.74,"rgba(0,0,0,1)"); fg.addColorStop(1,"rgba(0,0,0,0)");
+    tx.fillStyle=fg; tx.fillRect(0,0,sw,sh);
+    rx.clearRect(0,0,RW,RH); rx.drawImage(tmp, 0,0, RW, RH);
+  }
+  var dc = root.querySelector(".decor");
+  if(dc && _imgRef){
+    dc.width=Math.round(root.offsetWidth*dpr); dc.height=Math.round(root.offsetHeight*dpr);
+    var gc=document.createElement("canvas"); gc.width=_imgRef.width; gc.height=_imgRef.height;
+    var gx=gc.getContext("2d"); gx.drawImage(_imgRef,0,0);
+    var im=gx.getImageData(0,0,gc.width,gc.height), d=im.data;
+    for(var i=0;i<d.length;i+=4){
+      var r=d[i],g=d[i+1],b=d[i+2];
+      var mx=Math.max(r,g,b), mn=Math.min(r,g,b), luma=0.299*r+0.587*g+0.114*b;
+      var leaf=(g>=r-2)&&(g>=b-2)&&(mx-mn>10)&&luma>80&&luma<222;
+      if(!leaf){ d[i+3]=0; } else if(luma>200){ d[i+3]=Math.max(0, 255*(222-luma)/22); }
+    }
+    gx.putImageData(im,0,0);
+    var dx=dc.getContext("2d"), CW=dc.width, CH=dc.height;
+    var srcH=300, scale=CW/gc.width, destH=srcH*scale, bleed=6*dpr;
+    dx.clearRect(0,0,CW,CH); dx.globalAlpha=0.95;
+    dx.drawImage(gc, 0,0, gc.width, srcH, 0, -bleed, CW, destH);
+    dx.save(); dx.translate(0, CH+bleed); dx.scale(1,-1);
+    dx.drawImage(gc, 0,0, gc.width, srcH, 0, 0, CW, destH); dx.restore();
+    dx.globalAlpha=1;
+  }
+}
+
+// ===== Téléchargement (PNG + PDF) de la carte v2 =====
+var carteCanvas = null, carteBase = "Invitation";
 var estMobile = /Mobi|Android|iPhone|iPad|iPod/.test(navigator.userAgent);
 
 function nomFichier(){
   var n = (document.getElementById("g-nom").textContent || "invitation").trim();
   n = n.replace(/\s+/g,"-").replace(/[^A-Za-z0-9\-]/g,"");
-  return "Invitation-" + (n || "invitee") + ".png";
+  return "Invitation-" + (n || "invitee");
 }
 function imagesPretes(card){
   return Promise.all([].map.call(card.querySelectorAll("img"), function(im){
-    if(!im.getAttribute("src")) return Promise.resolve();            // <img> sans source (fallback QR vide) : on ignore
-    if(im.complete && im.naturalWidth) return Promise.resolve();     // déjà chargée
-    return new Promise(function(res){                                // sinon : on attend, avec filet de sécurité
-      var done = false, fin = function(){ if(!done){ done = true; res(); } };
-      im.onload = fin; im.onerror = fin;
-      setTimeout(fin, 3000);                                         // jamais bloqué plus de 3 s
+    if(!im.getAttribute("src")) return Promise.resolve();
+    if(im.complete && im.naturalWidth) return Promise.resolve();
+    return new Promise(function(res){
+      var done=false, fin=function(){ if(!done){done=true;res();} };
+      im.onload=fin; im.onerror=fin; setTimeout(fin,3000);
     });
   }));
 }
-// Pré-génère la carte en tâche de fond dès l'affichage : le clic reste instantané
-// (indispensable sur iOS/Android, qui exigent un « geste utilisateur » pour partager/ouvrir).
+// Pré-génère la carte en tâche de fond : le clic reste instantané (requis iOS/Android).
 async function preparerCarte(){
   try{
     var card = document.getElementById("dlcard");
+    await chargerImagesDecor(); dessinerDecor(card);
     await imagesPretes(card);
     await new Promise(function(r){ setTimeout(r, 120); });
-    var canvas = await html2canvas(card, {
-      scale: 2, backgroundColor: "#F6F1E4", useCORS: true,
-      width: 1200, height: 800, windowWidth: 1400, windowHeight: 1000
-    });
-    carteFname = nomFichier();
-    carteBlob = await new Promise(function(res){ canvas.toBlob(res, "image/png"); });
-  }catch(e){ carteBlob = null; }
+    var h = card.offsetHeight;
+    carteCanvas = await html2canvas(card, { scale:2.5, backgroundColor:"#FCF9F2", useCORS:true, width:600, height:h, windowWidth:1200, windowHeight:h+300 });
+    carteBase = nomFichier();
+  }catch(e){ carteCanvas = null; }
 }
+function toBlobP(c, type, q){ return new Promise(function(res){ c.toBlob(res, type, q); }); }
 function textePartage(){
   var lien = location.origin + location.pathname + location.search.replace(/[?&]dl=1/,"");
   return "Invitation au mariage d'Ella & Emmanuel\n"
        + "Samedi 26 décembre 2026 — Cotonou, Bénin\n"
        + "Cérémonie 15h00 · Église Saint-Jean de Gbégamey\n"
-       + "Réception 18h00 · Le Palais des Anges, Fidjrossè\n\n"
+       + "Réception 19h00 · Le Palais des Anges, Fidjrossè\n\n"
        + "Votre invitation personnelle : " + lien;
 }
-// Partage natif optionnel (bouton « Envoyer » de l'aperçu mobile)
-async function partagerCarte(blob){
+async function partagerFichier(blob, fname, type){
   try{
     if(navigator.canShare){
-      var file = new File([blob], carteFname, { type: "image/png" });
-      if(navigator.canShare({ files: [file] })){
-        await navigator.share({ files: [file], title: "Invitation — Ella & Emmanuel", text: textePartage() });
-        return;
-      }
+      var file = new File([blob], fname, { type:type });
+      if(navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title:"Invitation — Ella & Emmanuel", text:textePartage() }); return; }
     }
-    if(navigator.share){ await navigator.share({ title:"Invitation — Ella & Emmanuel", text: textePartage() }); }
-  }catch(err){ /* annulé / non supporté : on ignore */ }
+    if(navigator.share){ await navigator.share({ title:"Invitation — Ella & Emmanuel", text:textePartage() }); }
+  }catch(err){}
 }
-// Aperçu plein écran : l'invité fait un APPUI LONG sur l'image -> « Enregistrer l'image ».
-// Méthode la plus fiable sur mobile (indépendante de navigator.share et de a.download).
+// Aperçu plein écran mobile : APPUI LONG -> « Enregistrer l'image ».
 function apercuCarte(blob){
   var url = URL.createObjectURL(blob);
-  var ov = document.createElement("div");
-  ov.className = "cardov";
-  ov.innerHTML =
-      '<div class="cardov-in">'
-    +   '<p class="cardov-tip">Appui <b>long</b> sur la carte, puis « <b>Enregistrer l\'image</b> » 📥</p>'
-    +   '<img class="cardov-img" src="' + url + '" alt="Invitation Ella & Emmanuel">'
-    +   '<div class="cardov-act">'
-    +     '<button class="btn btn-primary" data-act="share">Envoyer / Partager</button>'
-    +     '<button class="btn btn-ghost" data-act="close">Fermer</button>'
-    +   '</div>'
-    + '</div>';
+  var ov = document.createElement("div"); ov.className="cardov";
+  ov.innerHTML = '<div class="cardov-in">'
+    + '<p class="cardov-tip">Appui <b>long</b> sur la carte, puis « <b>Enregistrer l\'image</b> » 📥</p>'
+    + '<img class="cardov-img" src="'+url+'" alt="Invitation Ella & Emmanuel">'
+    + '<div class="cardov-act"><button class="btn btn-primary" data-act="share">Envoyer / Partager</button>'
+    + '<button class="btn btn-ghost" data-act="close">Fermer</button></div></div>';
   ov.addEventListener("click", function(e){
-    var act = e.target.getAttribute("data-act");
-    if(act === "close" || e.target === ov){ ov.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); }
-    else if(act === "share"){ partagerCarte(blob); }
+    var act=e.target.getAttribute("data-act");
+    if(act==="close"||e.target===ov){ ov.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000); }
+    else if(act==="share"){ partagerFichier(blob, carteBase+".png", "image/png"); }
   });
   document.body.appendChild(ov);
 }
-async function telechargerCarte(ev){
-  var btn = document.getElementById("dl");
-  var old = btn.textContent;
-  if(!carteBlob){                             // pas encore prête : on la génère
-    btn.textContent = "Préparation…"; btn.disabled = true;
-    await preparerCarte();
-    btn.textContent = old; btn.disabled = false;
-  }
-  var blob = carteBlob;
-  if(!blob){ alert("Génération impossible sur cet appareil. Faites une capture d'écran de la carte."); return; }
-
-  // Mobile : aperçu plein écran + appui long (marche dans TOUS les navigateurs, même intégrés)
-  if(estMobile){ apercuCarte(blob); return; }
-
-  // PC : téléchargement direct du fichier
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.download = carteFname; a.href = url; a.rel = "noopener";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+async function assurerCarte(btn){
+  if(!carteCanvas){ var old=btn.textContent; btn.textContent="Préparation…"; btn.disabled=true; await preparerCarte(); btn.textContent=old; btn.disabled=false; }
+  return !!carteCanvas;
 }
-document.getElementById("dl").addEventListener("click", telechargerCarte);
+async function telechargerPNG(){
+  var btn=document.getElementById("dl-png");
+  if(!(await assurerCarte(btn))){ alert("Génération impossible sur cet appareil. Faites une capture d'écran de la carte."); return; }
+  var blob=await toBlobP(carteCanvas, "image/png");
+  if(estMobile){ apercuCarte(blob); return; }
+  var url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.download=carteBase+".png"; a.href=url; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);}, 8000);
+}
+async function telechargerPDF(){
+  var btn=document.getElementById("dl-pdf");
+  if(!(await assurerCarte(btn))){ alert("Génération impossible sur cet appareil."); return; }
+  var jsPDF = window.jspdf && window.jspdf.jsPDF;
+  if(!jsPDF){ alert("Module PDF indisponible. Essayez le PNG."); return; }
+  var imgData = carteCanvas.toDataURL("image/jpeg", 0.92);
+  var pdf = new jsPDF({ orientation:"portrait", unit:"mm", format:"a4", compress:true });
+  var pw=210, ph=297, m=12, ratio=carteCanvas.height/carteCanvas.width;
+  var iw=pw-2*m, ih=iw*ratio; if(ih>ph-2*m){ ih=ph-2*m; iw=ih/ratio; }
+  pdf.addImage(imgData, "JPEG", (pw-iw)/2, (ph-ih)/2, iw, ih);
+  var fname=carteBase+".pdf";
+  if(estMobile){ try{ window.open(pdf.output("bloburl"), "_blank"); }catch(e){ pdf.save(fname); } }
+  else{ pdf.save(fname); }
+}
+document.getElementById("dl-png").addEventListener("click", telechargerPNG);
+document.getElementById("dl-pdf").addEventListener("click", telechargerPDF);
 
 // JSONP vers Apps Script (évite les soucis CORS) — avec délai d'attente + nouvelle tentative
 function fetchGuest(gid){

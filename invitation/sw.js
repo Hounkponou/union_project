@@ -1,10 +1,11 @@
 /* Service worker — invitation + scanner consultables hors-ligne. */
-var CACHE = "ee-inv-v6";
+var CACHE = "ee-inv-v7";
 var CORE = [
   "./", "index.html", "checkin.html", "scanner.html",
   "favicon.svg", "mariage.ics", "manifest.webmanifest",
   "img/couple-bw.jpg", "img/flowers.jpg", "img/rings-wm.png", "img/pin.png",
-  "img/corner-tl.png", "img/corner-tr.png", "img/corner-bl.png", "img/corner-br.png"
+  "img/corner-tl.png", "img/corner-tr.png", "img/corner-bl.png", "img/corner-br.png",
+  "img/alliances.jpg", "img/ref15.webp"
 ];
 
 self.addEventListener("install", function (e) {
