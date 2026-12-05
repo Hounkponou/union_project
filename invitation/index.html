@@ -46,6 +46,7 @@
   .names .l{display:block}
   .names .amp{display:block;font-style:italic;font-weight:400;font-size:.52em;color:var(--sage-deep);margin:.04em 0}
   .sprig{display:block;margin:22px auto}
+  .sign-lead{font-family:var(--disp);font-style:italic;font-weight:400;font-size:clamp(16px,4vw,19px);color:var(--ink-soft);margin:0 0 2px}
   .greet{font-family:var(--disp);font-style:italic;font-weight:400;font-size:clamp(20px,5vw,26px);color:var(--ink);margin:16px 0 0}
   .greet b{font-style:normal;font-weight:500;color:var(--sage-deep)}
   .lead{font-family:var(--sans);font-weight:400;font-size:14px;color:var(--ink-soft);margin:10px auto 0;max-width:34ch}
@@ -200,8 +201,12 @@
       <div class="photo"><img src="img/couple-bw.jpg" alt="Ella et Emmanuel"></div>
       <div class="inner">
         <p class="eyebrow">Invitation</p>
-        <p class="greet">Cher(e)(s) <b id="g-nom">—</b>,</p>
-        <h1 class="names"><span class="l">Ella</span><span class="amp">&amp;</span><span class="l">Emmanuel</span></h1>
+        <p class="greet"><span id="g-appel">Cher(e)(s)</span> <b id="g-nom">—</b>,</p>
+        <p class="lead">c'est avec joie que nous vous convions à célébrer notre union,<br>sous le manteau de la grâce et de l'amour,</p>
+
+        <div class="when">le <span id="g-date">samedi 26 décembre 2026</span></div>
+        <div class="where">à <span id="g-ville">Cotonou · Bénin</span></div>
+
         <svg class="sprig" width="80" height="26" viewBox="0 0 80 26" fill="none" aria-hidden="true">
           <path d="M40 25 C40 17 40 10 40 3" stroke="#8CA06A" stroke-width="1.1" stroke-linecap="round"/>
           <g fill="#8CA06A">
@@ -210,10 +215,8 @@
             <ellipse cx="40" cy="4" rx="2.8" ry="5"/>
           </g>
         </svg>
-        <p class="lead">ont la joie de vous convier à célébrer leur union,<br>sous le manteau de la grâce et de l'amour,</p>
-
-        <div class="when">le <span id="g-date">samedi 26 décembre 2026</span></div>
-        <div class="where">à <span id="g-ville">Cotonou · Bénin</span></div>
+        <p class="sign-lead">Avec tout notre amour,</p>
+        <h1 class="names"><span class="l">Ella</span><span class="amp">&amp;</span><span class="l">Emmanuel</span></h1>
 
         <div class="badges" id="g-badges"></div>
 
@@ -335,10 +338,25 @@ function fail(msg){
   show(e);
 }
 
+/* Formule d'appel déduite du titre en tête du nom :
+   M. -> Très Cher | Mme/Mlle -> Très Chère | Famille -> Chère | sinon -> Cher(e)(s).
+   Le « et épouse » (couple) est porté par le nom lui-même. */
+function prefixeAppel(nom){
+  var s = (nom || "").trim().toLowerCase();
+  if(!s) return "Cher(e)(s)";
+  s = s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g, "") : s;
+  if(/^familles\b/.test(s))                       return "Chères";
+  if(/^famille\b/.test(s))                        return "Chère";
+  if(/^(mme\b|madame\b|mlle\b|mademoiselle\b)/.test(s)) return "Très Chère";
+  if(/^(m\.|monsieur\b|mr\b)/.test(s))            return "Très Cher";
+  return "Cher(e)(s)";
+}
+
 function render(guest){
   if(!guest || guest.ok === false || !guest.nom){
     return fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");
   }
+  document.getElementById("g-appel").textContent = prefixeAppel(guest.nom);
   document.getElementById("g-nom").textContent = guest.nom;
   if(guest.date) document.getElementById("g-date").textContent = guest.date;
   if(guest.ville) document.getElementById("g-ville").textContent = guest.ville;
@@ -350,7 +368,7 @@ function render(guest){
   document.getElementById("g-badges").innerHTML = bw;
 
   // carte téléchargeable (v2) : accroche neutre + table
-  document.getElementById("dl-guest").textContent = "Cher(e)(s) " + guest.nom;
+  document.getElementById("dl-guest").textContent = prefixeAppel(guest.nom) + " " + guest.nom;
   document.getElementById("dl-table").textContent = "Table : " + (guest.table || "—");
 
   // QR (encode le lien de pointage) — carte web ET carte téléchargeable
