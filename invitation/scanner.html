@@ -120,7 +120,7 @@
 
     <!-- vue liste -->
     <div id="vList" hidden>
-      <div class="tools"><input id="q" type="search" placeholder="Rechercher un invité…" autocomplete="off"></div>
+      <div class="tools"><input id="q" type="search" placeholder="Nom ou N° (ex. 6, INV-006)…" autocomplete="off"></div>
       <div class="seg" id="segF">
         <button data-f="all" class="active">Tous</button>
         <button data-f="todo">Non pointés</button>
@@ -289,23 +289,33 @@ function showUpdatedTime(){
   var at=localStorage.getItem(K.at);
   document.getElementById("updated").textContent = at ? ("Dernière mise à jour : "+new Date(at).toLocaleString("fr-FR")) : "";
 }
+// recherche par NOM ou par N° d'invitation (ex. « 6 », « 006 », « INV-006 »)
+function matchGuest(id, q){
+  if(!q) return true;
+  if(norm(guests[id].nom).indexOf(q) > -1) return true;            // par nom
+  if(/[a-z]/.test(q)){                                             // texte d'ID (ex. « inv-006 »)
+    if(norm(id).indexOf(q) > -1) return true;
+  } else {                                                         // purement numérique -> N° EXACT
+    var idd = norm(id).replace(/\D/g,"");
+    if(idd && parseInt(idd,10) === parseInt(q,10)) return true;    // 6 / 006 -> INV-006 uniquement
+  }
+  return false;
+}
 function renderList(){
   if(!guests){ return; }
   showUpdatedTime();
-  var ids=Object.keys(guests);
   var q=norm(query);
-  var rows=ids.filter(function(id){
+  var rows=Object.keys(guests).filter(function(id){
     var done=isPointe(id);
     if(filter==="done" && !done) return false;
     if(filter==="todo" && done) return false;
-    if(q && norm(guests[id].nom).indexOf(q)<0) return false;
-    return true;
+    return matchGuest(id, q);
   }).sort(function(a,b){ return norm(guests[a].nom) < norm(guests[b].nom) ? -1 : 1; });
 
   var ul=document.getElementById("list"); ul.innerHTML="";
   rows.forEach(function(id){
     var g=guests[id], done=isPointe(id);
-    var sub=[]; if(g.table)sub.push("Table "+g.table); if(g.places)sub.push(g.places+" pl."); if(g.categorie)sub.push(g.categorie);
+    var sub=[id]; if(g.table)sub.push("Table "+g.table); if(g.places)sub.push(g.places+" pl."); if(g.categorie)sub.push(g.categorie);
     var li=document.createElement("li"); li.className=done?"done":"";
     li.innerHTML='<span class="dot"></span>'+
       '<div class="who"><div class="nom"></div><div class="sub"></div></div>'+
