@@ -379,7 +379,14 @@ function render(guest){
 
   // carte téléchargeable (v2) : accroche neutre + table
   document.getElementById("dl-guest").textContent = prefixeAppel(guest.nom) + " " + guest.nom;
-  document.getElementById("dl-table").textContent = "Table : " + (guest.table || "—");
+  var dlTable = document.getElementById("dl-table");
+  if(guest.table){
+    dlTable.textContent = "Table : " + guest.table; dlTable.style.display = "";
+    dlTable.parentNode.style.justifyContent = "space-between";
+  } else {
+    dlTable.textContent = ""; dlTable.style.display = "none";
+    dlTable.parentNode.style.justifyContent = "center";
+  }
 
   // QR (encode le lien de pointage) — carte web ET carte téléchargeable
   var code = guest.id || id;
