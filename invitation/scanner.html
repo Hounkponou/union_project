@@ -109,7 +109,8 @@
     <!-- vue scanner -->
     <div id="vScan">
       <div id="reader"></div>
-      <p class="hint">Visez le QR code de l'invité.</p>
+      <button class="btn btn-g" id="torch" hidden>🔦 Lampe torche</button>
+      <p class="hint" id="scanHint">Visez le QR code avec l'appareil photo arrière.</p>
       <div id="result"></div>
     </div>
 
@@ -317,15 +318,50 @@ document.getElementById("list").addEventListener("click", function(e){
   if(confirm("Pointer « "+g.nom+" » comme présent(e) ?")){ pointer(id); }
 });
 
-// ---- caméra ----
-var sc=null, scannerStarted=false;
-function startScanner(){
-  if(scannerStarted || typeof Html5QrcodeScanner==="undefined") return;
-  scannerStarted=true;
-  sc=new Html5QrcodeScanner("reader",{fps:10,qrbox:{width:230,height:230},rememberLastUsedCamera:true,showTorchButtonIfSupported:true},false);
-  sc.render(function(t){ onScan(t); }, function(){});
+// ---- caméra : démarrage AUTOMATIQUE, caméra ARRIÈRE, sans bouton "Start" ----
+var qr=null, scannerStarted=false, camRunning=false, torchOn=false;
+function qrboxFn(vw,vh){ var m=Math.floor(Math.min(vw,vh)*0.72); return {width:m,height:m}; }
+function camError(msg){
+  camRunning=false;
+  document.getElementById("result").innerHTML =
+    '<div class="res res--err"><div class="ic">📷</div>'+
+    '<div class="nom" style="font-size:18px">Caméra indisponible</div>'+
+    '<div class="st">'+(msg||"Autorisez l\'accès à la caméra")+'</div></div>'+
+    '<button class="btn btn-g" id="camRetry">↻ Activer la caméra</button>';
+  var b=document.getElementById("camRetry"); if(b) b.addEventListener("click", function(){ scannerStarted=false; startScanner(); });
 }
-function pauseScanner(p){ try{ if(sc){ p ? sc.pause(true) : sc.resume(); } }catch(e){} }
+function afterStart(){
+  camRunning=true;
+  document.getElementById("result").innerHTML="";
+  try{ var caps=qr.getRunningTrackCapabilities && qr.getRunningTrackCapabilities();
+       if(caps && caps.torch){ document.getElementById("torch").hidden=false; } }catch(e){}
+}
+function startScanner(){
+  if(scannerStarted || typeof Html5Qrcode==="undefined") return;
+  scannerStarted=true;
+  qr=new Html5Qrcode("reader",{verbose:false});
+  var config={ fps:10, qrbox:qrboxFn, aspectRatio:1.0 };
+  // 1) tentative directe sur la caméra arrière
+  qr.start({ facingMode:"environment" }, config, function(t){ onScan(t); }, function(){})
+    .then(afterStart)
+    .catch(function(){
+      // 2) repli : choisir une caméra arrière parmi celles détectées
+      Html5Qrcode.getCameras().then(function(cams){
+        if(!cams || !cams.length){ camError("Aucune caméra détectée"); return; }
+        var back=cams.filter(function(c){ return /back|rear|arri|environment/i.test(c.label||""); });
+        var camId=(back[0]||cams[cams.length-1]).id;
+        qr.start(camId, config, function(t){ onScan(t); }, function(){})
+          .then(afterStart)
+          .catch(function(){ camError("Autorisez l'accès à la caméra, puis réessayez"); });
+      }).catch(function(){ camError("Autorisez l'accès à la caméra, puis réessayez"); });
+    });
+}
+function pauseScanner(p){ try{ if(qr && camRunning){ p ? qr.pause(true) : qr.resume(); } }catch(e){} }
+(function(){ var tb=document.getElementById("torch"); if(tb) tb.addEventListener("click", function(){
+  torchOn=!torchOn;
+  try{ qr.applyVideoConstraints({advanced:[{torch:torchOn}]}); }catch(e){}
+  this.textContent = torchOn ? "🔦 Éteindre la lampe" : "🔦 Lampe torche";
+}); })();
 
 // ---- onglets ----
 function setView(v){
@@ -334,7 +370,7 @@ function setView(v){
   document.getElementById("vList").hidden = v!=="list";
   [].forEach.call(document.querySelectorAll("#seg button"), function(b){ b.classList.toggle("active", b.dataset.v===v); });
   if(v==="list"){ pauseScanner(true); renderList(); }
-  else { pauseScanner(false); }
+  else { if(!camRunning){ scannerStarted=false; startScanner(); } else { pauseScanner(false); } }
 }
 document.getElementById("seg").addEventListener("click", function(e){ var b=e.target.closest("button"); if(b) setView(b.dataset.v); });
 document.getElementById("segF").addEventListener("click", function(e){
