@@ -212,7 +212,7 @@ function waMessage_(nom, lien) {
     "",
     "Au plaisir de partager ce grand jour avec vous.",
     "Avec tout notre amour,",
-    "Ella & Emmanuel"
+    "Ella Odounharo & Emmanuel Hounkponou"
   ].join("\n");
 }
 
