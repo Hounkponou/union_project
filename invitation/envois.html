@@ -1,0 +1,222 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Envois WhatsApp — Ella & Emmanuel</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a3320">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light;
+    --ink:#1b1f14;--panel:#2a3320;--panel2:#344028;--cream:#F5EFE1;--sage:#8CA06A;--sageL:#C9D8A8;
+    --wa:#25D366;--ok:#7bbf6a;--warn:#E6CE8A;--err:#E6A892;
+    --disp:"Playfair Display",serif;--sans:"Archivo",Arial,sans-serif;}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--panel);color:var(--cream);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;padding:16px;
+    background-image:radial-gradient(80% 50% at 50% 0,rgba(140,160,106,.28),transparent 60%);}
+  .wrap{max-width:520px;margin:0 auto}
+  header{text-align:center;padding:10px 0 14px}
+  header .t{font-family:var(--disp);font-weight:600;font-size:22px}
+  header .s{font-weight:600;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--sageL);margin-top:4px}
+  .net{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-align:center;margin-bottom:10px}
+  .net.on{color:var(--sageL)} .net.off{color:var(--warn)}
+  .bar{display:flex;gap:10px;justify-content:space-between;align-items:center;background:rgba(0,0,0,.2);
+    border:1px solid rgba(245,239,225,.14);border-radius:14px;padding:12px 10px;font-size:12px;margin-bottom:10px}
+  .bar .col{text-align:center;flex:1} .bar b{font-family:var(--disp);font-size:18px;font-weight:600;display:block}
+  .bar .lbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--sageL);margin-top:2px}
+  .prog{height:8px;border-radius:999px;background:rgba(245,239,225,.14);overflow:hidden;margin:0 0 12px}
+  .prog>i{display:block;height:100%;width:0;background:var(--wa);transition:width .3s}
+  .btn{display:block;width:100%;border:none;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:13px;
+    letter-spacing:.08em;text-transform:uppercase;padding:15px;border-radius:12px;margin:8px 0}
+  .btn-p{background:var(--cream);color:var(--panel)} .btn-p:disabled{opacity:.5}
+  .btn-g{background:transparent;color:var(--cream);border:1px solid rgba(245,239,225,.3)}
+  .muted{color:rgba(245,239,225,.6);font-size:12px;text-align:center}
+  .tools{display:flex;gap:8px;margin:4px 0 12px}
+  .tools input{flex:1;min-width:0;background:rgba(0,0,0,.2);border:1px solid rgba(245,239,225,.2);color:var(--cream);
+    border-radius:10px;padding:11px 13px;font-family:var(--sans);font-size:14px}
+  .tools input::placeholder{color:rgba(245,239,225,.5)}
+  .seg{display:flex;gap:6px;margin-bottom:10px}
+  .seg button{flex:1;background:rgba(0,0,0,.2);border:1px solid rgba(245,239,225,.18);color:var(--cream);
+    font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    padding:9px 6px;border-radius:10px;cursor:pointer}
+  .seg button.active{background:var(--cream);color:var(--panel);border-color:var(--cream)}
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.16);border:1px solid rgba(245,239,225,.12);
+    border-radius:14px;padding:11px 12px;margin-bottom:8px}
+  li.sent{opacity:.6}
+  .chk{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid rgba(245,239,225,.4);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:transparent}
+  li.sent .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+  .who{flex:1;min-width:0}
+  .who .nom{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who .sub{font-size:11px;color:var(--sageL);margin-top:2px}
+  .send{flex:0 0 auto;text-decoration:none;background:var(--wa);color:#07361b;font-weight:700;font-size:12px;
+    letter-spacing:.04em;padding:10px 14px;border-radius:999px;white-space:nowrap}
+  .send.nonum{background:rgba(245,239,225,.12);color:rgba(245,239,225,.5);pointer-events:none}
+  .spin{width:34px;height:34px;border:3px solid rgba(245,239,225,.3);border-top-color:var(--cream);border-radius:50%;
+    margin:24px auto;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="t">Envois WhatsApp</div>
+    <div class="s">Ella &amp; Emmanuel · Invitations</div>
+  </header>
+
+  <div class="net" id="net"></div>
+
+  <div id="setup">
+    <p class="muted" id="setupInfo">Charge la liste des invités (connexion requise).</p>
+    <button class="btn btn-p" id="load">📥 Charger la liste des invités</button>
+    <p class="muted" style="margin-top:14px">Astuce : ouvre cette page sur ton téléphone pour envoyer directement dans WhatsApp.</p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="bar">
+      <div class="col"><b id="cTotal">0</b><span class="lbl">Invités</span></div>
+      <div class="col"><b id="cSent">0</b><span class="lbl">Envoyés</span></div>
+      <div class="col"><b id="cLeft">0</b><span class="lbl">À faire</span></div>
+      <div class="col"><b id="cNo">0</b><span class="lbl">Sans n°</span></div>
+    </div>
+    <div class="prog"><i id="progBar"></i></div>
+
+    <div class="tools">
+      <input id="q" type="search" placeholder="Rechercher un invité…" autocomplete="off">
+    </div>
+    <div class="seg" id="seg">
+      <button data-f="todo" class="active">À envoyer</button>
+      <button data-f="sent">Envoyés</button>
+      <button data-f="all">Tous</button>
+    </div>
+
+    <ul id="list"></ul>
+    <p class="muted" id="empty" hidden>Aucun invité dans cette vue.</p>
+
+    <button class="btn btn-g" id="reload">↻ Recharger la liste</button>
+  </div>
+
+  <div id="loading" hidden><div class="spin"></div><p class="muted">Chargement…</p></div>
+</div>
+
+<script>
+var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjQebDm7qsCdHh31LlfTqVwUo6jlZNwxI_2TotySQITzvsnISIUY-2cXNhARhk6mg/exec";
+var LIST_TOKEN = "ee-2026-staff";
+var K = { guests:"ee_envois_guests", sent:"ee_envois_sent" };
+
+function load(k,d){ try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } }
+function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+var guests = load(K.guests, null);   // [ {id,nom,tel,wa,table,categorie} ]
+var sent   = load(K.sent, {});       // { id: true }
+var filter = "todo", query = "";
+
+// ---- réseau ----
+function setNet(){
+  var n=document.getElementById("net");
+  if(navigator.onLine){ n.className="net on"; n.textContent="● En ligne"; }
+  else { n.className="net off"; n.textContent="○ Hors-ligne — reconnecte-toi pour charger la liste"; }
+}
+window.addEventListener("online", setNet);
+window.addEventListener("offline", setNet);
+
+// ---- chargement liste (JSONP) ----
+function fetchList(cb){
+  var fn="__envlist"+Date.now();
+  window[fn]=function(d){ cb(d); try{delete window[fn];}catch(e){} };
+  var s=document.createElement("script");
+  s.src=APPS_SCRIPT_URL+"?action=list&token="+encodeURIComponent(LIST_TOKEN)+"&callback="+fn;
+  s.onerror=function(){ cb(null); };
+  document.body.appendChild(s);
+}
+function doLoad(btn){
+  if(!navigator.onLine){ alert("Connexion internet requise pour charger la liste."); return; }
+  var old = btn ? btn.textContent : "";
+  if(btn){ btn.textContent="Chargement…"; btn.disabled=true; }
+  document.getElementById("loading").hidden=false;
+  fetchList(function(d){
+    document.getElementById("loading").hidden=true;
+    if(btn){ btn.textContent=old; btn.disabled=false; }
+    if(!d || !d.ok){ alert("Échec du chargement (jeton ou connexion)."); return; }
+    guests = d.guests.map(function(g){
+      return { id:String(g.id).trim(), nom:g.nom||"", tel:g.tel||"", wa:g.wa||"",
+               table:g.table||"", categorie:g.categorie||"" };
+    });
+    save(K.guests, guests);
+    show(); render();
+  });
+}
+
+// ---- affichage ----
+function show(){
+  document.getElementById("setup").hidden = !!guests;
+  document.getElementById("app").hidden = !guests;
+}
+function norm(s){ return String(s||"").toLowerCase().normalize ? String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"") : String(s||"").toLowerCase(); }
+
+function render(){
+  if(!guests) return;
+  var total=guests.length, nSent=0, nNo=0;
+  guests.forEach(function(g){ if(sent[g.id]) nSent++; if(!g.wa) nNo++; });
+  var nLeft = total - nSent - nNo;
+  document.getElementById("cTotal").textContent=total;
+  document.getElementById("cSent").textContent=nSent;
+  document.getElementById("cLeft").textContent=nLeft<0?0:nLeft;
+  document.getElementById("cNo").textContent=nNo;
+  document.getElementById("progBar").style.width = total? Math.round(nSent/total*100)+"%" : "0%";
+
+  var q=norm(query);
+  var rows = guests.filter(function(g){
+    if(filter==="sent" && !sent[g.id]) return false;
+    if(filter==="todo" && (sent[g.id] || !g.wa)) return false;
+    if(q && norm(g.nom).indexOf(q)<0) return false;
+    return true;
+  });
+
+  var ul=document.getElementById("list"); ul.innerHTML="";
+  rows.forEach(function(g){
+    var li=document.createElement("li");
+    li.className = sent[g.id] ? "sent" : "";
+    var sub = g.wa ? (g.tel || "") : "Pas de numéro";
+    if(g.wa && g.table) sub += (sub?" · ":"")+"Table "+g.table;
+    li.innerHTML =
+      '<div class="chk" data-id="'+g.id+'">✓</div>'+
+      '<div class="who"><div class="nom"></div><div class="sub"></div></div>'+
+      (g.wa
+        ? '<a class="send" href="'+g.wa+'" target="_blank" rel="noopener" data-id="'+g.id+'">Envoyer</a>'
+        : '<span class="send nonum">—</span>');
+    li.querySelector(".nom").textContent = g.nom;
+    li.querySelector(".sub").textContent = sub;
+    ul.appendChild(li);
+  });
+  document.getElementById("empty").hidden = rows.length>0;
+}
+
+function setSent(id, v){ if(v) sent[id]=true; else delete sent[id]; save(K.sent, sent); render(); }
+
+// clics (délégation)
+document.getElementById("list").addEventListener("click", function(e){
+  var send=e.target.closest(".send");
+  if(send && send.dataset.id){ setSent(send.dataset.id, true); return; } // marque à l'ouverture de WhatsApp
+  var chk=e.target.closest(".chk");
+  if(chk){ setSent(chk.dataset.id, !sent[chk.dataset.id]); }
+});
+
+document.getElementById("seg").addEventListener("click", function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  filter=b.dataset.f;
+  [].forEach.call(this.querySelectorAll("button"), function(x){ x.classList.toggle("active", x===b); });
+  render();
+});
+document.getElementById("q").addEventListener("input", function(){ query=this.value; render(); });
+document.getElementById("load").addEventListener("click", function(){ doLoad(this); });
+document.getElementById("reload").addEventListener("click", function(){ doLoad(document.getElementById("reload")); });
+
+// ---- init ----
+setNet(); show();
+if(guests) render();
+</script>

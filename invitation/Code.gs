@@ -5,7 +5,8 @@
  * INSTALLATION (une seule fois) :
  *  1. Ouvre le Google Sheet lié à ton formulaire (les réponses).
  *  2. Dans la 1re ligne, AJOUTE ces colonnes (à droite de celles du formulaire) :
- *        ID | Places | Table | Catégorie | Pointé | Heure pointage | Lien invitation
+ *        ID | Téléphone | Places | Table | Catégorie | Pointé | Heure pointage | Lien invitation | WhatsApp
+ *     (« Téléphone » = numéro WhatsApp de l'invité ; « WhatsApp » reçoit le lien d'envoi généré.)
  *  3. Menu « Extensions » → « Apps Script », colle TOUT ce fichier, enregistre (💾).
  *  4. RECHARGE le Google Sheet (F5). Un menu « 💍 Mariage » apparaît en haut.
  *  5. Menu « 💍 Mariage » → « Diagnostic » : vérifie que la colonne ID est bien détectée.
@@ -21,6 +22,7 @@
 var INVITATION_URL = "https://wedding-emmanuel-ella.vercel.app";
 var SHEET_NAME = ""; // "" = 1re feuille. Sinon : nom exact de l'onglet des réponses.
 var LIST_TOKEN = "ee-2026-staff"; // jeton de l'entrée « liste » (scanner hors-ligne). NE PAS partager aux invités.
+var DEFAULT_CC = "229";           // indicatif pays par défaut (Bénin = 229) ajouté aux numéros locaux.
 var COL = {          // libellés cherchés (exact d'abord, sinon « contient »), insensible à la casse
   nom: "nom",
   present: "serez-vous",
@@ -31,7 +33,9 @@ var COL = {          // libellés cherchés (exact d'abord, sinon « contient »
   pointe: "pointé",
   heure: "heure pointage",
   lien: "lien invitation",
-  telecharger: "télécharger"
+  telecharger: "télécharger",
+  tel: "tél",                      // colonne « Téléphone » (numéro WhatsApp de l'invité)
+  wa: "whatsapp"                   // colonne de sortie « WhatsApp » (lien wa.me pré-rempli)
 };
 
 /** Menu dédié dans le Sheet (apparaît après rechargement de la page). */
@@ -41,6 +45,7 @@ function onOpen() {
     .addSeparator()
     .addItem("Attribuer les IDs", "attribuerIDs")
     .addItem("Générer les liens", "genererLiens")
+    .addItem("Générer les messages WhatsApp", "genererWhatsApp")
     .addToUi();
 }
 
@@ -63,7 +68,7 @@ function diagnostic() {
   var msg = "Feuille utilisée : « " + sh.getName() + " »\n\nColonnes (ligne 1) :\n";
   for (var i = 0; i < headers.length; i++) msg += "  " + (i + 1) + ". " + headers[i] + "\n";
   msg += "\nDétection :\n";
-  ["id", "nom", "places", "table", "categorie", "pointe", "heure", "lien"].forEach(function (k) {
+  ["id", "nom", "tel", "places", "table", "categorie", "pointe", "heure", "lien", "wa"].forEach(function (k) {
     var i = idx_(headers, COL[k]);
     msg += "  • " + k + " → " + (i > -1 ? "col " + (i + 1) + " (« " + headers[i] + " »)" : "⚠️ INTROUVABLE") + "\n";
   });
@@ -91,15 +96,20 @@ function listGuests_(token) {
   if (String(token) !== LIST_TOKEN) return { ok: false, error: "unauthorized" };
   var sh = getSheet_(), data = sh.getDataRange().getValues(), h = data[0];
   var iId = idx_(h, COL.id), iNom = idx_(h, COL.nom), iPl = idx_(h, COL.places),
-      iTab = idx_(h, COL.table), iCat = idx_(h, COL.categorie), iPr = idx_(h, COL.present), iPt = idx_(h, COL.pointe);
+      iTab = idx_(h, COL.table), iCat = idx_(h, COL.categorie), iPr = idx_(h, COL.present), iPt = idx_(h, COL.pointe),
+      iTel = idx_(h, COL.tel), iLien = idx_(h, COL.lien);
   var list = [];
   for (var r = 1; r < data.length; r++) {
     var id = iId > -1 ? String(data[r][iId]).trim() : "";
     if (!id) continue;
+    var nom = iNom > -1 ? data[r][iNom] : "";
+    var tel = iTel > -1 ? String(data[r][iTel]).trim() : "";
+    var lien = iLien > -1 ? String(data[r][iLien]).trim() : "";
     list.push({
-      id: id, nom: iNom > -1 ? data[r][iNom] : "", places: iPl > -1 ? data[r][iPl] : "",
+      id: id, nom: nom, places: iPl > -1 ? data[r][iPl] : "",
       table: iTab > -1 ? data[r][iTab] : "", categorie: iCat > -1 ? data[r][iCat] : "",
-      present: iPr > -1 ? data[r][iPr] : "", pointe: iPt > -1 ? String(data[r][iPt]).trim() !== "" : false
+      present: iPr > -1 ? data[r][iPr] : "", pointe: iPt > -1 ? String(data[r][iPt]).trim() !== "" : false,
+      tel: tel, lien: lien, wa: waUrl_(nom, tel, lien)
     });
   }
   return { ok: true, count: list.length, guests: list };
@@ -149,6 +159,89 @@ function attribuerIDs() {
       sh.getRange(r + 1, iId + 1).setValue("INV-" + ("000" + r).slice(-3)); n++;
     }
   SpreadsheetApp.getUi().alert(n + " identifiant(s) attribué(s) dans la colonne « " + headers[iId] + " ».");
+}
+
+// ===== WHATSAPP =====
+/** Préfixe d'appel déduit du titre en tête du nom (même logique que la page invitation). */
+function prefixeAppel_(nom) {
+  var s = String(nom || "").trim().toLowerCase();
+  if (!s) return "Cher(e)(s)";
+  s = s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g, "") : s;
+  if (/^familles\b/.test(s)) return "Chères";
+  if (/^famille\b/.test(s)) return "Chère";
+  if (/^(mme\b|madame\b|mlle\b|mademoiselle\b)/.test(s)) return "Très Chère";
+  if (/^(m\.|monsieur\b|mr\b)/.test(s)) return "Très Cher";
+  return "Cher(e)(s)";
+}
+
+/**
+ * Normalise un numéro pour wa.me (chiffres uniquement, format international sans +).
+ * Numéro déjà international (+ ou 00 ou commençant par l'indicatif) : conservé.
+ * Sinon on préfixe l'indicatif par défaut (DEFAULT_CC) au numéro local.
+ */
+function normTel_(tel) {
+  var raw = String(tel || "").trim();
+  if (!raw) return "";
+  var plus = raw.charAt(0) === "+";
+  var d = raw.replace(/\D/g, "");           // chiffres uniquement
+  if (d.slice(0, 2) === "00") { d = d.slice(2); plus = true; }
+  if (plus) return d;                        // déjà international
+  if (DEFAULT_CC && d.indexOf(DEFAULT_CC) === 0) return d;
+  return DEFAULT_CC + d;                      // préfixe l'indicatif pays
+}
+
+/** Message WhatsApp personnalisé (appel + invitation + lien). */
+function waMessage_(nom, lien) {
+  return [
+    prefixeAppel_(nom) + " " + nom + ",",
+    "",
+    "C'est avec une immense joie que nous vous convions à célébrer notre union, le samedi 26 décembre 2026 à Cotonou.",
+    "",
+    "Voici votre invitation personnelle (avec votre QR d'accès à présenter à l'entrée) :",
+    lien,
+    "",
+    "Au plaisir de partager ce grand jour avec vous.",
+    "Avec tout notre amour,",
+    "Ella & Emmanuel"
+  ].join("\n");
+}
+
+/** Lien wa.me prêt à l'emploi (vide si pas de numéro ou pas de lien). */
+function waUrl_(nom, tel, lien) {
+  var n = normTel_(tel);
+  if (!n || !lien) return "";
+  return "https://wa.me/" + n + "?text=" + encodeURIComponent(waMessage_(nom, lien));
+}
+
+/**
+ * Remplit la colonne « WhatsApp » avec un lien wa.me par invité.
+ * Clique le lien dans le Sheet → WhatsApp s'ouvre avec le message + le lien pré-remplis.
+ * Prérequis : colonnes « Téléphone », « Lien invitation » (lance « Générer les liens » d'abord)
+ * et une colonne « WhatsApp » à remplir.
+ */
+function genererWhatsApp() {
+  var sh = getSheet_(), data = sh.getDataRange().getValues(), headers = data[0];
+  var iNom = idx_(headers, COL.nom), iTel = idx_(headers, COL.tel),
+      iLien = idx_(headers, COL.lien), iWa = idx_(headers, COL.wa);
+  if (iWa < 0) { SpreadsheetApp.getUi().alert("⚠️ Ajoute une colonne « WhatsApp » dans la 1re ligne, puis relance."); return; }
+  if (iNom < 0 || iTel < 0 || iLien < 0) {
+    SpreadsheetApp.getUi().alert("⚠️ Colonnes requises : « Nom », « Téléphone » et « Lien invitation ».\nLance d'abord « Générer les liens » (vois « Diagnostic » pour les colonnes détectées).");
+    return;
+  }
+  var n = 0, sansTel = 0, sansLien = 0;
+  for (var r = 1; r < data.length; r++) {
+    var nom = String(data[r][iNom]).trim(), tel = String(data[r][iTel]).trim(), lien = String(data[r][iLien]).trim();
+    if (!nom) continue;
+    if (!lien) { sansLien++; continue; }
+    if (!tel) { sansTel++; continue; }
+    sh.getRange(r + 1, iWa + 1).setValue(waUrl_(nom, tel, lien));
+    n++;
+  }
+  var extra = "";
+  if (sansTel) extra += "\n• " + sansTel + " invité(s) sans numéro de téléphone (ignorés).";
+  if (sansLien) extra += "\n• " + sansLien + " invité(s) sans lien (lance « Générer les liens »).";
+  SpreadsheetApp.getUi().alert(n + " message(s) WhatsApp généré(s) dans la colonne « " + headers[iWa] + " »." + extra +
+    "\n\nClique un lien de cette colonne (ou ouvre la page envois.html) pour envoyer.");
 }
 
 /**
