@@ -361,8 +361,8 @@ function startScanner(){
   scannerStarted=true;
   qr=new Html5Qrcode("reader",{ verbose:false, experimentalFeatures:{ useBarCodeDetectorIfSupported:true } });
   var config={ fps:10, qrbox:qrboxFn };
-  // 1) tentative directe sur la caméra arrière, en HD (petits QR lus de plus loin)
-  qr.start({ facingMode:{ ideal:"environment" }, width:{ ideal:1280 }, height:{ ideal:720 } }, config, function(t){ onScan(t); }, function(){})
+  // 1) tentative directe sur la caméra arrière (forme simple = la plus compatible)
+  qr.start({ facingMode:"environment" }, config, function(t){ onScan(t); }, function(){})
     .then(afterStart)
     .catch(function(){
       // 2) repli : choisir une caméra arrière parmi celles détectées
