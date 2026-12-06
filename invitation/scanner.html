@@ -74,6 +74,8 @@
     padding:7px 11px;border-radius:999px}
   .tag.y{background:rgba(123,191,106,.18);color:#bfe3b0;border:1px solid rgba(123,191,106,.5)}
   .tag.n{background:var(--cream);color:var(--panel);cursor:pointer;border:1px solid var(--cream)}
+  .ppl{flex:0 0 auto;font-size:12px;font-weight:600;color:var(--sageL);background:rgba(245,239,225,.1);
+    border:1px solid rgba(245,239,225,.22);border-radius:999px;padding:5px 9px;white-space:nowrap}
   .updated{text-align:center;font-size:10px;color:rgba(245,239,225,.45);margin:2px 0 10px;letter-spacing:.04em}
   .spin{width:34px;height:34px;border:3px solid rgba(245,239,225,.3);border-top-color:var(--cream);border-radius:50%;
     margin:10px auto;animation:sp 1s linear infinite}
@@ -315,10 +317,12 @@ function renderList(){
   var ul=document.getElementById("list"); ul.innerHTML="";
   rows.forEach(function(id){
     var g=guests[id], done=isPointe(id);
-    var sub=[id]; if(g.table)sub.push("Table "+g.table); if(g.places)sub.push(g.places+" pl."); if(g.categorie)sub.push(g.categorie);
+    var sub=[id]; if(g.table)sub.push("Table "+g.table); if(g.categorie)sub.push(g.categorie);
+    var ppl = g.places ? '<span class="ppl">👥 '+g.places+'</span>' : '';
     var li=document.createElement("li"); li.className=done?"done":"";
     li.innerHTML='<span class="dot"></span>'+
       '<div class="who"><div class="nom"></div><div class="sub"></div></div>'+
+      ppl+
       (done?'<span class="tag y">Pointé</span>':'<span class="tag n" data-id="'+id+'">Pointer</span>');
     li.querySelector(".nom").textContent=g.nom;
     li.querySelector(".sub").textContent=sub.join(" · ");

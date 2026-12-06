@@ -1,5 +1,5 @@
 /* Service worker — invitation + scanner consultables hors-ligne. */
-var CACHE = "ee-inv-v15";
+var CACHE = "ee-inv-v16";
 var CORE = [
   "./", "index.html", "checkin.html", "scanner.html", "envois.html",
   "favicon.svg", "mariage.ics", "manifest.webmanifest",
