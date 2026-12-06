@@ -93,11 +93,15 @@ function handle(g){
 if(!id){
   done("err", CROSS, "Aucun code", "", "", "Scannez le QR d'une invitation pour pointer l'invité.");
 } else {
-  var fn = "__cb" + Date.now();
-  window[fn] = function(d){ handle(d); try{delete window[fn];}catch(e){} };
-  var s = document.createElement("script");
-  s.src = APPS_SCRIPT_URL + "?action=checkin&id=" + encodeURIComponent(id) + "&callback=" + fn;
-  s.onerror = function(){ done("err", CROSS, "Connexion impossible", "", "", "Vérifiez la connexion internet et réessayez."); };
-  document.body.appendChild(s);
+  // fetch() sans cookies : anonyme même si le navigateur est connecté à Google
+  // (évite le bug « unable to open the file » sur Android multi-comptes).
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var fini = false;
+  var to = setTimeout(function(){ if(!fini){ fini = true; if(ctrl) ctrl.abort(); done("err", CROSS, "Connexion impossible", "", "", "Vérifiez la connexion internet et réessayez."); } }, 15000);
+  var opts = { credentials: "omit" }; if(ctrl) opts.signal = ctrl.signal;
+  fetch(APPS_SCRIPT_URL + "?action=checkin&id=" + encodeURIComponent(id), opts)
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(fini) return; fini = true; clearTimeout(to); handle(d); })
+    .catch(function(){ if(fini) return; fini = true; clearTimeout(to); done("err", CROSS, "Connexion impossible", "", "", "Vérifiez la connexion internet et réessayez."); });
 }
 </script>

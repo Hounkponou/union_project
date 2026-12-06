@@ -570,19 +570,20 @@ async function telechargerPDF(){
 document.getElementById("dl-png").addEventListener("click", telechargerPNG);
 document.getElementById("dl-pdf").addEventListener("click", telechargerPDF);
 
-// JSONP vers Apps Script (évite les soucis CORS) — avec délai d'attente + nouvelle tentative
+// fetch() sans cookies vers Apps Script — anonyme même si le navigateur est connecté
+// à Google (évite le bug « unable to open the file » sur Android multi-comptes).
+// Avec délai d'attente + nouvelle tentative.
 function fetchGuest(gid){
   hide(document.getElementById("error"));
   show(document.getElementById("loading"));
-  var fn = "__cb" + Date.now();
-  var s = document.createElement("script");
   var done = false;
-  var to = setTimeout(function(){ if(!done){ done = true; nettoie(); erreurReseau(gid); } }, 15000);
-  function nettoie(){ clearTimeout(to); try{ delete window[fn]; }catch(e){} if(s.parentNode) s.parentNode.removeChild(s); }
-  window[fn] = function(data){ if(done) return; done = true; nettoie(); render(data); };
-  s.onerror = function(){ if(!done){ done = true; nettoie(); erreurReseau(gid); } };
-  s.src = APPS_SCRIPT_URL + "?id=" + encodeURIComponent(gid) + "&callback=" + fn + "&t=" + Date.now();
-  document.body.appendChild(s);
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var to = setTimeout(function(){ if(!done){ done = true; if(ctrl) ctrl.abort(); erreurReseau(gid); } }, 15000);
+  var opts = { credentials: "omit" }; if(ctrl) opts.signal = ctrl.signal;
+  fetch(APPS_SCRIPT_URL + "?id=" + encodeURIComponent(gid) + "&t=" + Date.now(), opts)
+    .then(function(r){ return r.json(); })
+    .then(function(data){ if(done) return; done = true; clearTimeout(to); render(data); })
+    .catch(function(){ if(done) return; done = true; clearTimeout(to); erreurReseau(gid); });
 }
 function erreurReseau(gid){
   window.__gid = gid;

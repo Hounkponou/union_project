@@ -118,12 +118,11 @@ function refresh(){
 
 // ---- chargement de la liste (JSONP) ----
 function fetchList(cb){
-  var fn="__list"+Date.now();
-  window[fn]=function(d){ cb(d); try{delete window[fn];}catch(e){} };
-  var s=document.createElement("script");
-  s.src=APPS_SCRIPT_URL+"?action=list&token="+encodeURIComponent(LIST_TOKEN)+"&callback="+fn;
-  s.onerror=function(){ cb(null); };
-  document.body.appendChild(s);
+  // fetch() sans cookies : anonyme même si le navigateur est connecté à Google.
+  fetch(APPS_SCRIPT_URL+"?action=list&token="+encodeURIComponent(LIST_TOKEN), {credentials:"omit"})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ cb(d); })
+    .catch(function(){ cb(null); });
 }
 function doLoad(btn){
   if(!navigator.onLine){ alert("Connexion internet requise pour charger la liste."); return; }
@@ -181,12 +180,10 @@ function beep(f){ try{ var a=new (window.AudioContext||window.webkitAudioContext
 
 // ---- synchronisation ----
 function syncOne(id){
-  var fn="__s"+id.replace(/[^a-z0-9]/gi,"")+Date.now();
-  window[fn]=function(d){ if(d&&d.ok){ if(checks[id]){ checks[id].synced=true; save(K.checks,checks); refresh(); } } try{delete window[fn];}catch(e){} };
-  var s=document.createElement("script");
-  s.src=APPS_SCRIPT_URL+"?action=checkin&id="+encodeURIComponent(id)+"&callback="+fn;
-  s.onerror=function(){};
-  document.body.appendChild(s);
+  fetch(APPS_SCRIPT_URL+"?action=checkin&id="+encodeURIComponent(id), {credentials:"omit"})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(d&&d.ok){ if(checks[id]){ checks[id].synced=true; save(K.checks,checks); refresh(); } } })
+    .catch(function(){});
 }
 function syncAll(){
   if(!navigator.onLine){ alert("Hors-ligne : impossible de synchroniser maintenant."); return; }

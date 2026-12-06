@@ -126,12 +126,11 @@ window.addEventListener("offline", setNet);
 
 // ---- chargement liste (JSONP) ----
 function fetchList(cb){
-  var fn="__envlist"+Date.now();
-  window[fn]=function(d){ cb(d); try{delete window[fn];}catch(e){} };
-  var s=document.createElement("script");
-  s.src=APPS_SCRIPT_URL+"?action=list&token="+encodeURIComponent(LIST_TOKEN)+"&callback="+fn;
-  s.onerror=function(){ cb(null); };
-  document.body.appendChild(s);
+  // fetch() sans cookies : anonyme même si le navigateur est connecté à Google.
+  fetch(APPS_SCRIPT_URL+"?action=list&token="+encodeURIComponent(LIST_TOKEN), {credentials:"omit"})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ cb(d); })
+    .catch(function(){ cb(null); });
 }
 function doLoad(btn){
   if(!navigator.onLine){ alert("Connexion internet requise pour charger la liste."); return; }
