@@ -108,10 +108,10 @@
 
     <!-- vue scanner -->
     <div id="vScan">
+      <div id="result"></div>
       <div id="reader"></div>
       <button class="btn btn-g" id="torch" hidden>🔦 Lampe torche</button>
       <p class="hint" id="scanHint">Visez le QR code avec l'appareil photo arrière.</p>
-      <div id="result"></div>
     </div>
 
     <!-- vue liste -->
@@ -258,6 +258,8 @@ function showRes(cls, ic, nom, st, g){
     '<div class="res res--'+cls+'"><div class="ic">'+ic+'</div>'+
     '<div class="nom">'+(nom||'')+'</div><div class="st">'+st+'</div>'+
     (badgesHtml(g)?'<div class="badges">'+badgesHtml(g)+'</div>':'')+'</div>';
+  try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ try{ window.scrollTo(0,0); }catch(e2){} }
+  try{ if(navigator.vibrate) navigator.vibrate(cls==="ok"?60:[40,40,40]); }catch(e){}
 }
 var lastId="", lastAt=0;
 function onScan(text){
@@ -339,8 +341,8 @@ function afterStart(){
 function startScanner(){
   if(scannerStarted || typeof Html5Qrcode==="undefined") return;
   scannerStarted=true;
-  qr=new Html5Qrcode("reader",{verbose:false});
-  var config={ fps:10, qrbox:qrboxFn, aspectRatio:1.0 };
+  qr=new Html5Qrcode("reader",{ verbose:false, experimentalFeatures:{ useBarCodeDetectorIfSupported:true } });
+  var config={ fps:10, qrbox:qrboxFn };
   // 1) tentative directe sur la caméra arrière
   qr.start({ facingMode:"environment" }, config, function(t){ onScan(t); }, function(){})
     .then(afterStart)
