@@ -16,39 +16,66 @@
     --disp:"Playfair Display",serif;--sans:"Archivo",Arial,sans-serif;}
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;background:var(--panel);color:var(--cream);font-family:var(--sans);
-    -webkit-font-smoothing:antialiased;padding:16px;
+    -webkit-font-smoothing:antialiased;padding:14px;
     background-image:radial-gradient(80% 50% at 50% 0,rgba(140,160,106,.28),transparent 60%);}
-  .wrap{max-width:460px;margin:0 auto}
-  header{text-align:center;padding:10px 0 16px}
+  .wrap{max-width:480px;margin:0 auto}
+  header{text-align:center;padding:8px 0 12px}
   header .t{font-family:var(--disp);font-weight:600;font-size:22px}
   header .s{font-weight:600;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--sageL);margin-top:4px}
-  .bar{display:flex;gap:10px;justify-content:space-between;align-items:center;background:rgba(0,0,0,.2);
-    border:1px solid rgba(245,239,225,.14);border-radius:14px;padding:12px 14px;font-size:12px;margin-bottom:12px}
-  .bar b{font-family:var(--disp);font-size:18px;font-weight:600}
-  .bar .col{text-align:center;flex:1}
-  .bar .lbl{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--sageL);margin-top:2px}
   .net{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-align:center;margin-bottom:10px}
   .net.on{color:var(--sageL)} .net.off{color:var(--warn)}
+  .bar{display:flex;gap:8px;justify-content:space-between;align-items:center;background:rgba(0,0,0,.2);
+    border:1px solid rgba(245,239,225,.14);border-radius:14px;padding:12px 10px;font-size:12px;margin-bottom:10px}
+  .bar .col{text-align:center;flex:1} .bar b{font-family:var(--disp);font-size:19px;font-weight:600;display:block}
+  .bar .lbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--sageL);margin-top:2px}
   .btn{display:block;width:100%;border:none;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:13px;
-    letter-spacing:.1em;text-transform:uppercase;padding:16px;border-radius:12px;margin:8px 0}
+    letter-spacing:.08em;text-transform:uppercase;padding:15px;border-radius:12px;margin:8px 0}
   .btn-p{background:var(--cream);color:var(--panel)} .btn-p:disabled{opacity:.5}
   .btn-g{background:transparent;color:var(--cream);border:1px solid rgba(245,239,225,.3)}
-  #reader{border-radius:16px;overflow:hidden;background:#000;margin:6px 0 4px}
+  .muted{color:rgba(245,239,225,.6);font-size:12px;text-align:center}
+  .hint{text-align:center;font-size:12px;color:rgba(245,239,225,.7);margin:6px 0 12px}
+  /* onglets */
+  .seg{display:flex;gap:6px;margin-bottom:12px}
+  .seg button{flex:1;background:rgba(0,0,0,.2);border:1px solid rgba(245,239,225,.18);color:var(--cream);
+    font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    padding:12px 6px;border-radius:10px;cursor:pointer}
+  .seg button.active{background:var(--cream);color:var(--panel);border-color:var(--cream)}
+  /* scanner */
+  #reader{border-radius:16px;overflow:hidden;background:#000;margin:4px 0}
   #reader img[alt="Info icon"]{display:none}
-  .hint{text-align:center;font-size:12px;color:rgba(245,239,225,.7);margin:6px 0 14px}
-  /* résultat du scan */
-  .res{border-radius:18px;padding:22px 18px;text-align:center;margin:10px 0;border:2px solid}
+  .res{border-radius:18px;padding:20px 16px;text-align:center;margin:10px 0;border:2px solid}
   .res--ok{background:rgba(123,191,106,.14);border-color:var(--ok)}
   .res--warn{background:rgba(230,206,138,.12);border-color:var(--warn)}
   .res--err{background:rgba(230,168,146,.12);border-color:var(--err)}
-  .res .ic{font-size:34px;line-height:1}
-  .res .nom{font-family:var(--disp);font-weight:600;font-size:24px;margin:8px 0 2px}
-  .res .st{font-weight:600;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+  .res .ic{font-size:32px;line-height:1}
+  .res .nom{font-family:var(--disp);font-weight:600;font-size:23px;margin:8px 0 2px}
+  .res .st{font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
   .res--ok .st{color:var(--ok)} .res--warn .st{color:var(--warn)} .res--err .st{color:var(--err)}
-  .res .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-  .res .b{font-size:13px;background:rgba(245,239,225,.12);border:1px solid rgba(245,239,225,.25);border-radius:999px;padding:7px 14px}
-  .res .b i{font-style:normal;color:var(--sageL);font-size:9px;letter-spacing:.12em;text-transform:uppercase;display:block}
-  .muted{color:rgba(245,239,225,.6);font-size:12px;text-align:center}
+  .res .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .res .b{font-size:13px;background:rgba(245,239,225,.12);border:1px solid rgba(245,239,225,.25);border-radius:999px;padding:6px 13px}
+  .res .b i{font-style:normal;color:var(--sageL);font-size:9px;letter-spacing:.1em;text-transform:uppercase;display:block}
+  /* liste */
+  .tools{display:flex;gap:8px;margin:2px 0 10px}
+  .tools input{flex:1;min-width:0;background:rgba(0,0,0,.2);border:1px solid rgba(245,239,225,.2);color:var(--cream);
+    border-radius:10px;padding:11px 13px;font-family:var(--sans);font-size:14px}
+  .tools input::placeholder{color:rgba(245,239,225,.5)}
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.16);border:1px solid rgba(245,239,225,.12);
+    border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:rgba(245,239,225,.25)}
+  li.done .dot{background:var(--ok)}
+  .who{flex:1;min-width:0}
+  .who .nom{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who .sub{font-size:11px;color:var(--sageL);margin-top:2px}
+  .tag{flex:0 0 auto;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    padding:7px 11px;border-radius:999px}
+  .tag.y{background:rgba(123,191,106,.18);color:#bfe3b0;border:1px solid rgba(123,191,106,.5)}
+  .tag.n{background:var(--cream);color:var(--panel);cursor:pointer;border:1px solid var(--cream)}
+  .updated{text-align:center;font-size:10px;color:rgba(245,239,225,.45);margin:2px 0 10px;letter-spacing:.04em}
+  .spin{width:34px;height:34px;border:3px solid rgba(245,239,225,.3);border-top-color:var(--cream);border-radius:50%;
+    margin:10px auto;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  [hidden]{display:none!important}
 </style>
 
 <div class="wrap">
@@ -65,19 +92,45 @@
     <div class="col"><b id="cSync">0</b><span class="lbl">À synchro.</span></div>
   </div>
 
+  <!-- AVANT CHARGEMENT -->
   <div id="setup">
-    <p class="muted" id="listeInfo">Liste non chargée.</p>
-    <button class="btn btn-p" id="load">📥 Charger la liste (internet requis)</button>
-    <p class="hint">À faire une fois, avec connexion, avant l'événement. Ensuite le scan fonctionne hors-ligne.</p>
+    <p class="muted">Charge la liste des invités (connexion requise), une fois avant l'événement.</p>
+    <button class="btn btn-p" id="load">📥 Charger la liste des invités</button>
+    <p class="hint">Ensuite, le scan et le pointage fonctionnent <b>même hors-ligne</b>.<br>La mise à jour resynchronise avec les autres scanners.</p>
   </div>
 
-  <div id="scanZone" hidden>
-    <div id="reader"></div>
-    <p class="hint">Visez le QR code de l'invité.</p>
-    <div id="result"></div>
-    <button class="btn btn-g" id="sync">🔄 Synchroniser les pointages</button>
-    <button class="btn btn-g" id="reload">↻ Recharger la liste</button>
+  <!-- APP -->
+  <div id="app" hidden>
+    <div class="seg" id="seg">
+      <button data-v="scan" class="active">📷 Scanner</button>
+      <button data-v="list">📋 Liste</button>
+    </div>
+
+    <!-- vue scanner -->
+    <div id="vScan">
+      <div id="reader"></div>
+      <p class="hint">Visez le QR code de l'invité.</p>
+      <div id="result"></div>
+    </div>
+
+    <!-- vue liste -->
+    <div id="vList" hidden>
+      <div class="tools"><input id="q" type="search" placeholder="Rechercher un invité…" autocomplete="off"></div>
+      <div class="seg" id="segF">
+        <button data-f="all" class="active">Tous</button>
+        <button data-f="todo">Non pointés</button>
+        <button data-f="done">Pointés</button>
+      </div>
+      <p class="updated" id="updated"></p>
+      <ul id="list"></ul>
+      <p class="muted" id="empty" hidden>Aucun invité dans cette vue.</p>
+    </div>
+
+    <button class="btn btn-p" id="update">🔄 Mettre à jour la liste</button>
+    <button class="btn btn-g" id="reload">↻ Recharger entièrement</button>
   </div>
+
+  <div id="loading" hidden><div class="spin"></div><p class="muted" id="loadingMsg">Chargement…</p></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
@@ -88,54 +141,98 @@ var K = { guests:"ee_guests", at:"ee_guests_at", checks:"ee_checkins" };
 
 function load(k,d){ try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } }
 function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-var guests = load(K.guests, null);           // { id: {nom,table,categorie,places,pointe} }
-var checks = load(K.checks, {});             // { id: {at, synced} }
+var guests = load(K.guests, null);   // { id: {nom,table,categorie,places,pointe(serveur)} }
+var checks = load(K.checks, {});     // { id: {at, synced} }  pointages de CET appareil
+var view = "scan", filter = "all", query = "";
+
+// ---- API (fetch sans cookies : anonyme même si connecté à Google) ----
+function apiGet(params){
+  return fetch(APPS_SCRIPT_URL+"?"+params, {credentials:"omit"}).then(function(r){ return r.json(); });
+}
+function fetchList(){ return apiGet("action=list&token="+encodeURIComponent(LIST_TOKEN)); }
+function syncOne(id){
+  return apiGet("action=checkin&id="+encodeURIComponent(id)).then(function(d){
+    if(d && d.ok && checks[id]){ checks[id].synced=true; save(K.checks,checks); }
+    return d;
+  }).catch(function(){});
+}
+function syncAll(){
+  var ids=Object.keys(checks).filter(function(id){ return !checks[id].synced; });
+  return Promise.all(ids.map(syncOne));
+}
+
+// ---- statut combiné : pointé si le serveur le dit OU si pointé localement ----
+function isPointe(id){ return !!((guests && guests[id] && guests[id].pointe) || checks[id]); }
 
 // ---- réseau ----
 function setNet(){
   var n=document.getElementById("net");
   if(navigator.onLine){ n.className="net on"; n.textContent="● En ligne"; }
-  else { n.className="net off"; n.textContent="○ Hors-ligne — les pointages seront synchronisés plus tard"; }
+  else { n.className="net off"; n.textContent="○ Hors-ligne — les pointages seront synchronisés à la mise à jour"; }
 }
 window.addEventListener("online", function(){ setNet(); refresh(); });
 window.addEventListener("offline", setNet);
 
-// ---- compteurs ----
+// ---- compteurs + bascule setup/app ----
+function pointesCount(){ if(!guests) return 0; var n=0; Object.keys(guests).forEach(function(id){ if(isPointe(id)) n++; }); return n; }
 function pending(){ return Object.keys(checks).filter(function(id){ return !checks[id].synced; }).length; }
-function pointes(){ var s={}; Object.keys(checks).forEach(function(id){s[id]=1;}); if(guests) Object.keys(guests).forEach(function(id){ if(guests[id].pointe) s[id]=1; }); return Object.keys(s).length; }
 function refresh(){
-  document.getElementById("cTotal").textContent = guests ? Object.keys(guests).length : "—";
-  document.getElementById("cPointes").textContent = pointes();
-  document.getElementById("cSync").textContent = pending();
   var loaded = !!guests;
   document.getElementById("setup").hidden = loaded;
-  document.getElementById("scanZone").hidden = !loaded;
-  if(loaded){
-    var at = localStorage.getItem(K.at);
-    document.getElementById("listeInfo").textContent = "";
-  }
+  document.getElementById("app").hidden = !loaded;
+  document.getElementById("cTotal").textContent = loaded ? Object.keys(guests).length : "—";
+  document.getElementById("cPointes").textContent = pointesCount();
+  document.getElementById("cSync").textContent = pending();
+  if(loaded) renderList();
 }
 
-// ---- chargement de la liste (JSONP) ----
-function fetchList(cb){
-  // fetch() sans cookies : anonyme même si le navigateur est connecté à Google.
-  fetch(APPS_SCRIPT_URL+"?action=list&token="+encodeURIComponent(LIST_TOKEN), {credentials:"omit"})
-    .then(function(r){ return r.json(); })
-    .then(function(d){ cb(d); })
-    .catch(function(){ cb(null); });
-}
-function doLoad(btn){
-  if(!navigator.onLine){ alert("Connexion internet requise pour charger la liste."); return; }
-  var old=btn.textContent; btn.textContent="Chargement…"; btn.disabled=true;
-  fetchList(function(d){
-    btn.textContent=old; btn.disabled=false;
-    if(!d || !d.ok){ alert("Échec du chargement (jeton ou connexion)."); return; }
-    var map={};
-    d.guests.forEach(function(g){ map[String(g.id).trim()]={nom:g.nom,table:g.table,categorie:g.categorie,places:g.places,pointe:!!g.pointe}; });
-    guests=map; save(K.guests,guests); localStorage.setItem(K.at,new Date().toISOString());
-    refresh(); startScanner();
-    alert(d.count+" invités chargés. Le scan fonctionne maintenant même hors-ligne.");
+// ---- chargement / mise à jour ----
+function applyList(d){
+  var map={};
+  d.guests.forEach(function(g){
+    var id=String(g.id).trim(); if(!id) return;
+    map[id]={ nom:g.nom, table:g.table, categorie:g.categorie, places:g.places, pointe:!!g.pointe };
   });
+  guests=map; save(K.guests,guests);
+  localStorage.setItem(K.at, new Date().toISOString());
+}
+function setLoading(on,msg){
+  document.getElementById("loading").hidden=!on;
+  if(msg) document.getElementById("loadingMsg").textContent=msg;
+}
+function doLoad(){
+  if(!navigator.onLine){ alert("Connexion internet requise pour charger la liste."); return; }
+  setLoading(true,"Chargement de la liste…");
+  fetchList().then(function(d){
+    setLoading(false);
+    if(!d || !d.ok){ alert("Échec du chargement (jeton ou connexion)."); return; }
+    applyList(d); refresh(); startScanner();
+    alert(d.count+" invités chargés. Le scan fonctionne maintenant même hors-ligne.");
+  }).catch(function(){ setLoading(false); alert("Échec du chargement (connexion)."); });
+}
+// pousse les pointages locaux PUIS récupère les statuts à jour des autres scanners
+function updateAll(btn){
+  if(!navigator.onLine){ alert("Hors-ligne : connecte-toi pour mettre à jour."); return; }
+  if(btn){ btn.disabled=true; btn.textContent="⏳ Mise à jour…"; }
+  syncAll().then(fetchList).then(function(d){
+    if(d && d.ok){ applyList(d); }
+    if(btn){ btn.disabled=false; btn.textContent="🔄 Mettre à jour la liste"; }
+    refresh();
+    if(d && d.ok){ flash("Liste à jour · "+pointesCount()+" / "+Object.keys(guests).length+" pointés"); }
+  }).catch(function(){
+    if(btn){ btn.disabled=false; btn.textContent="🔄 Mettre à jour la liste"; }
+    alert("Échec de la mise à jour (connexion).");
+  });
+}
+
+// ---- pointage d'un invité (scan OU manuel) ----
+function pointer(id){
+  if(!guests || !guests[id]) return "inconnu";
+  if(isPointe(id)) return "already";
+  checks[id]={ at:new Date().toISOString(), synced:false }; save(K.checks,checks);
+  if(navigator.onLine) syncOne(id).then(function(){ refresh(); });
+  refresh();
+  return "ok";
 }
 
 // ---- extraction de l'ID depuis le QR ----
@@ -144,20 +241,23 @@ function parseId(text){
   text=String(text).trim();
   var m=text.match(/[?&]id=([^&]+)/i);
   if(m) return decodeURIComponent(m[1]).trim();
-  return text; // QR contenant juste l'ID
+  return text;
 }
 
-// ---- affichage résultat ----
-function showRes(cls, ic, nom, st, g){
+// ---- résultat d'un scan ----
+function badgesHtml(g){
   var b="";
-  if(g){ if(g.places)b+='<span class="b"><i>Places</i>'+g.places+'</span>'; if(g.table)b+='<span class="b"><i>Table</i>'+g.table+'</span>'; if(g.categorie)b+='<span class="b"><i>Catégorie</i>'+g.categorie+'</span>'; }
+  if(g){ if(g.table)b+='<span class="b"><i>Table</i>'+g.table+'</span>';
+         if(g.places)b+='<span class="b"><i>Places</i>'+g.places+'</span>';
+         if(g.categorie)b+='<span class="b"><i>Catégorie</i>'+g.categorie+'</span>'; }
+  return b;
+}
+function showRes(cls, ic, nom, st, g){
   document.getElementById("result").innerHTML =
     '<div class="res res--'+cls+'"><div class="ic">'+ic+'</div>'+
     '<div class="nom">'+(nom||'')+'</div><div class="st">'+st+'</div>'+
-    (b?'<div class="badges">'+b+'</div>':'')+'</div>';
+    (badgesHtml(g)?'<div class="badges">'+badgesHtml(g)+'</div>':'')+'</div>';
 }
-
-// ---- traitement d'un scan ----
 var lastId="", lastAt=0;
 function onScan(text){
   var id=parseId(text); if(!id) return;
@@ -166,46 +266,93 @@ function onScan(text){
   lastId=id; lastAt=now;
   if(!guests || !guests[id]){ showRes("err","⚠️","QR inconnu","Non reconnu",null); beep(180); return; }
   var g=guests[id];
-  var already = (checks[id] || g.pointe);
-  if(already){ showRes("warn","ℹ️",g.nom,"Déjà pointé(e)",g); beep(140); }
-  else{
-    checks[id]={at:new Date().toISOString(), synced:false}; save(K.checks,checks);
-    g.pointe=true; save(K.guests,guests);
-    showRes("ok","✓",g.nom,"Bienvenue · Présence confirmée",g); beep(90);
-    if(navigator.onLine) syncOne(id);
-  }
-  refresh();
+  var r=pointer(id);
+  if(r==="already"){ showRes("warn","ℹ️",g.nom,"Déjà pointé(e)",g); beep(140); }
+  else{ showRes("ok","✓",g.nom,"Bienvenue · Présence confirmée",g); beep(90); }
 }
 function beep(f){ try{ var a=new (window.AudioContext||window.webkitAudioContext)(); var o=a.createOscillator(); o.frequency.value=f*4; o.connect(a.destination); o.start(); setTimeout(function(){o.stop();a.close();},90); }catch(e){} }
 
-// ---- synchronisation ----
-function syncOne(id){
-  fetch(APPS_SCRIPT_URL+"?action=checkin&id="+encodeURIComponent(id), {credentials:"omit"})
-    .then(function(r){ return r.json(); })
-    .then(function(d){ if(d&&d.ok){ if(checks[id]){ checks[id].synced=true; save(K.checks,checks); refresh(); } } })
-    .catch(function(){});
+// ---- liste ----
+function norm(s){ s=String(s||"").toLowerCase(); return s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g,"") : s; }
+function flash(msg){
+  var u=document.getElementById("updated"); u.textContent=msg; u.style.color="var(--sageL)";
+  setTimeout(function(){ u.style.color=""; showUpdatedTime(); }, 2500);
 }
-function syncAll(){
-  if(!navigator.onLine){ alert("Hors-ligne : impossible de synchroniser maintenant."); return; }
-  var ids=Object.keys(checks).filter(function(id){ return !checks[id].synced; });
-  if(!ids.length){ alert("Rien à synchroniser."); return; }
-  ids.forEach(function(id,i){ setTimeout(function(){ syncOne(id); }, i*250); });
-  alert(ids.length+" pointage(s) en cours de synchronisation…");
+function showUpdatedTime(){
+  var at=localStorage.getItem(K.at);
+  document.getElementById("updated").textContent = at ? ("Dernière mise à jour : "+new Date(at).toLocaleString("fr-FR")) : "";
+}
+function renderList(){
+  if(!guests){ return; }
+  showUpdatedTime();
+  var ids=Object.keys(guests);
+  var q=norm(query);
+  var rows=ids.filter(function(id){
+    var done=isPointe(id);
+    if(filter==="done" && !done) return false;
+    if(filter==="todo" && done) return false;
+    if(q && norm(guests[id].nom).indexOf(q)<0) return false;
+    return true;
+  }).sort(function(a,b){ return norm(guests[a].nom) < norm(guests[b].nom) ? -1 : 1; });
+
+  var ul=document.getElementById("list"); ul.innerHTML="";
+  rows.forEach(function(id){
+    var g=guests[id], done=isPointe(id);
+    var sub=[]; if(g.table)sub.push("Table "+g.table); if(g.places)sub.push(g.places+" pl."); if(g.categorie)sub.push(g.categorie);
+    var li=document.createElement("li"); li.className=done?"done":"";
+    li.innerHTML='<span class="dot"></span>'+
+      '<div class="who"><div class="nom"></div><div class="sub"></div></div>'+
+      (done?'<span class="tag y">Pointé</span>':'<span class="tag n" data-id="'+id+'">Pointer</span>');
+    li.querySelector(".nom").textContent=g.nom;
+    li.querySelector(".sub").textContent=sub.join(" · ");
+    ul.appendChild(li);
+  });
+  document.getElementById("empty").hidden = rows.length>0;
 }
 
+// pointage manuel depuis la liste
+document.getElementById("list").addEventListener("click", function(e){
+  var t=e.target.closest(".tag.n"); if(!t) return;
+  var id=t.dataset.id, g=guests[id]; if(!g) return;
+  if(confirm("Pointer « "+g.nom+" » comme présent(e) ?")){ pointer(id); }
+});
+
 // ---- caméra ----
-var scannerStarted=false;
+var sc=null, scannerStarted=false;
 function startScanner(){
   if(scannerStarted || typeof Html5QrcodeScanner==="undefined") return;
   scannerStarted=true;
-  var sc=new Html5QrcodeScanner("reader",{fps:10,qrbox:{width:230,height:230},rememberLastUsedCamera:true,showTorchButtonIfSupported:true},false);
+  sc=new Html5QrcodeScanner("reader",{fps:10,qrbox:{width:230,height:230},rememberLastUsedCamera:true,showTorchButtonIfSupported:true},false);
   sc.render(function(t){ onScan(t); }, function(){});
 }
+function pauseScanner(p){ try{ if(sc){ p ? sc.pause(true) : sc.resume(); } }catch(e){} }
+
+// ---- onglets ----
+function setView(v){
+  view=v;
+  document.getElementById("vScan").hidden = v!=="scan";
+  document.getElementById("vList").hidden = v!=="list";
+  [].forEach.call(document.querySelectorAll("#seg button"), function(b){ b.classList.toggle("active", b.dataset.v===v); });
+  if(v==="list"){ pauseScanner(true); renderList(); }
+  else { pauseScanner(false); }
+}
+document.getElementById("seg").addEventListener("click", function(e){ var b=e.target.closest("button"); if(b) setView(b.dataset.v); });
+document.getElementById("segF").addEventListener("click", function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  filter=b.dataset.f;
+  [].forEach.call(this.querySelectorAll("button"), function(x){ x.classList.toggle("active", x===b); });
+  renderList();
+});
+document.getElementById("q").addEventListener("input", function(){ query=this.value; renderList(); });
+
+// ---- boutons ----
+document.getElementById("load").addEventListener("click", doLoad);
+document.getElementById("update").addEventListener("click", function(){ updateAll(this); });
+document.getElementById("reload").addEventListener("click", function(){
+  if(confirm("Recharger entièrement la liste depuis le serveur ?")) doLoad();
+});
 
 // ---- init ----
-document.getElementById("load").addEventListener("click", function(){ doLoad(this); });
-document.getElementById("reload").addEventListener("click", function(){ doLoad(document.getElementById("load")); });
-document.getElementById("sync").addEventListener("click", syncAll);
 setNet(); refresh();
 if(guests) startScanner();
 </script>
