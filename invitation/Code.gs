@@ -169,8 +169,16 @@ function prefixeAppel_(nom) {
   s = s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g, "") : s;
   if (/^familles\b/.test(s)) return "Chères";
   if (/^famille\b/.test(s)) return "Chère";
-  if (/^(mme\b|madame\b|mlle\b|mademoiselle\b)/.test(s)) return "Très Chère";
-  if (/^(m\.|monsieur\b|mr\b)/.test(s)) return "Très Cher";
+  var plural = /\bet\b|&/.test(s);                       // couple / plusieurs personnes
+  var masc = /(^|\s)(m\.|mr\b|monsieur\b)/.test(s);
+  var fem = /\b(mme|madame|mlle|mademoiselle)\b/.test(s);
+  if (plural) {
+    if (masc) return "Chers";                            // au moins un homme → masculin pluriel
+    if (fem) return "Chères";                            // uniquement féminin
+    return "Chers";                                      // groupe mixte / indéterminé
+  }
+  if (fem) return "Très Chère";
+  if (masc) return "Très Cher";
   return "Cher(e)(s)";
 }
 
