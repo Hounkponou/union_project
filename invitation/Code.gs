@@ -208,6 +208,8 @@ function waMessage_(nom, lien) {
     "Voici votre invitation personnelle (avec votre QR d'accès à présenter à l'entrée) :",
     lien,
     "",
+    "Merci de bien vouloir réagir à ce message dès sa réception, afin de nous confirmer qu'il vous est bien parvenu 🙏",
+    "",
     "Au plaisir de partager ce grand jour avec vous.",
     "Avec tout notre amour,",
     "Ella & Emmanuel"
