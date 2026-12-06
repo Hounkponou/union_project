@@ -43,6 +43,9 @@
   /* scanner */
   #reader{border-radius:16px;overflow:hidden;background:#000;margin:4px 0}
   #reader img[alt="Info icon"]{display:none}
+  #zoomWrap{display:flex;align-items:center;gap:10px;margin:10px 2px}
+  #zoomWrap .zlbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--sageL)}
+  #zoom{flex:1;accent-color:var(--sage);height:22px}
   .res{border-radius:18px;padding:20px 16px;text-align:center;margin:10px 0;border:2px solid}
   .res--ok{background:rgba(123,191,106,.14);border-color:var(--ok)}
   .res--warn{background:rgba(230,206,138,.12);border-color:var(--warn)}
@@ -110,8 +113,9 @@
     <div id="vScan">
       <div id="result"></div>
       <div id="reader"></div>
+      <div id="zoomWrap" hidden><span class="zlbl">Zoom</span><input type="range" id="zoom" min="1" max="5" step="0.1" value="1"></div>
       <button class="btn btn-g" id="torch" hidden>🔦 Lampe torche</button>
-      <p class="hint" id="scanHint">Visez le QR code avec l'appareil photo arrière.</p>
+      <p class="hint" id="scanHint">Visez le QR avec l'appareil photo arrière.<br>Sur iPhone, rapprochez le téléphone si le QR n'est pas détecté.</p>
     </div>
 
     <!-- vue liste -->
@@ -335,16 +339,30 @@ function camError(msg){
 function afterStart(){
   camRunning=true;
   document.getElementById("result").innerHTML="";
-  try{ var caps=qr.getRunningTrackCapabilities && qr.getRunningTrackCapabilities();
-       if(caps && caps.torch){ document.getElementById("torch").hidden=false; } }catch(e){}
+  // mise au point continue si disponible
+  try{ qr.applyVideoConstraints({ advanced:[{ focusMode:"continuous" }] }); }catch(e){}
+  try{
+    var caps=qr.getRunningTrackCapabilities && qr.getRunningTrackCapabilities();
+    if(caps){
+      if(caps.torch){ document.getElementById("torch").hidden=false; }
+      if(caps.zoom){                         // zoom supporté (Android surtout) → curseur + zoom initial
+        var z=document.getElementById("zoom");
+        z.min=caps.zoom.min; z.max=caps.zoom.max; z.step=caps.zoom.step||0.1;
+        var zi=Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2)); // ~2x par défaut
+        z.value=zi;
+        document.getElementById("zoomWrap").hidden=false;
+        qr.applyVideoConstraints({ advanced:[{ zoom:zi }] }).catch(function(){});
+      }
+    }
+  }catch(e){}
 }
 function startScanner(){
   if(scannerStarted || typeof Html5Qrcode==="undefined") return;
   scannerStarted=true;
   qr=new Html5Qrcode("reader",{ verbose:false, experimentalFeatures:{ useBarCodeDetectorIfSupported:true } });
   var config={ fps:10, qrbox:qrboxFn };
-  // 1) tentative directe sur la caméra arrière
-  qr.start({ facingMode:"environment" }, config, function(t){ onScan(t); }, function(){})
+  // 1) tentative directe sur la caméra arrière, en HD (petits QR lus de plus loin)
+  qr.start({ facingMode:{ ideal:"environment" }, width:{ ideal:1280 }, height:{ ideal:720 } }, config, function(t){ onScan(t); }, function(){})
     .then(afterStart)
     .catch(function(){
       // 2) repli : choisir une caméra arrière parmi celles détectées
@@ -363,6 +381,9 @@ function pauseScanner(p){ try{ if(qr && camRunning){ p ? qr.pause(true) : qr.res
   torchOn=!torchOn;
   try{ qr.applyVideoConstraints({advanced:[{torch:torchOn}]}); }catch(e){}
   this.textContent = torchOn ? "🔦 Éteindre la lampe" : "🔦 Lampe torche";
+}); })();
+(function(){ var z=document.getElementById("zoom"); if(z) z.addEventListener("input", function(){
+  try{ qr.applyVideoConstraints({advanced:[{zoom:parseFloat(this.value)}]}); }catch(e){}
 }); })();
 
 // ---- onglets ----
