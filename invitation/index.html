@@ -570,9 +570,16 @@ async function telechargerPDF(){
 document.getElementById("dl-png").addEventListener("click", telechargerPNG);
 document.getElementById("dl-pdf").addEventListener("click", telechargerPDF);
 
+// Normalisation d'un nom pour comparaison (insensible à la casse, aux accents, aux espaces).
+function normName(s){
+  s = String(s || "").toLowerCase();
+  s = s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g, "") : s;
+  return s.replace(/\s+/g, " ").trim();
+}
 // fetch() sans cookies vers Apps Script — anonyme même si le navigateur est connecté
 // à Google (évite le bug « unable to open the file » sur Android multi-comptes).
-// Avec délai d'attente + nouvelle tentative.
+// VALIDATION anti-falsification : l'invitation ne s'affiche que si l'id existe dans la
+// base ET que le nom du lien correspond. Le rendu utilise les données DU SERVEUR.
 function fetchGuest(gid){
   hide(document.getElementById("error"));
   show(document.getElementById("loading"));
@@ -582,7 +589,23 @@ function fetchGuest(gid){
   var opts = { credentials: "omit" }; if(ctrl) opts.signal = ctrl.signal;
   fetch(APPS_SCRIPT_URL + "?id=" + encodeURIComponent(gid) + "&t=" + Date.now(), opts)
     .then(function(r){ return r.json(); })
-    .then(function(data){ if(done) return; done = true; clearTimeout(to); render(data); })
+    .then(function(data){
+      if(done) return; done = true; clearTimeout(to);
+      if(!data || !data.ok || !data.nom){
+        return fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");
+      }
+      var urlNom = params.get("nom");
+      if(!urlNom){   // le lien doit porter le nom : empêche la lecture par simple id
+        return fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");
+      }
+      urlNom = decodeURIComponent(String(urlNom).replace(/\+/g, " "));
+      if(normName(urlNom) !== normName(data.nom)){
+        return fail('<strong>Invitation non valide</strong>'
+          + '<span class="hint">Ce lien semble avoir été modifié. '
+          + 'Merci d\'utiliser le lien personnel qui vous a été envoyé par les mariés.</span>');
+      }
+      render(data);   // données du serveur = source de vérité (le nom de l'URL n'est qu'un contrôle)
+    })
     .catch(function(){ if(done) return; done = true; clearTimeout(to); erreurReseau(gid); });
 }
 function erreurReseau(gid){
@@ -596,11 +619,8 @@ function erreurReseau(gid){
 }
 
 // ---- Démarrage ----
-if(params.get("nom")){
-  // Mode aperçu via paramètres d'URL (sans backend)
-  render({ ok:true, nom:decodeURIComponent(params.get("nom").replace(/\+/g," ")),
-    table:params.get("table")||"", categorie:params.get("cat")||"", places:params.get("places")||"", id:id });
-} else if(APPS_SCRIPT_URL && id){
+// Toujours valider auprès du serveur (anti-falsification) : plus de rendu direct depuis l'URL.
+if(APPS_SCRIPT_URL && id){
   fetchGuest(id);
 } else {
   fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");
