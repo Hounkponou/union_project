@@ -337,6 +337,7 @@ var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyX003ycWGrezG0Ql
 
 var params = new URLSearchParams(location.search);
 var id = params.get("id") || "";
+var tok = params.get("t") || "";   // lien sécurisé : ni id ni nom, le token suffit
 
 function show(el){ el.hidden = false; }
 function hide(el){ el.hidden = true; }
@@ -582,44 +583,60 @@ function normKey(s){
 // à Google (évite le bug « unable to open the file » sur Android multi-comptes).
 // VALIDATION anti-falsification : l'invitation ne s'affiche que si l'id existe dans la
 // base ET que le nom du lien correspond. Le rendu utilise les données DU SERVEUR.
-function fetchGuest(gid){
+// Lecture générique depuis Apps Script. `url` = requête complète ; `verifNom` =
+// (ancien lien id+nom) compare le nom du lien à celui du serveur ; false pour un
+// lien par token (le token aléatoire est déjà la preuve, rien à comparer).
+function fetchData(url, verifNom){
   hide(document.getElementById("error"));
   show(document.getElementById("loading"));
   var done = false;
   var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  var to = setTimeout(function(){ if(!done){ done = true; if(ctrl) ctrl.abort(); erreurReseau(gid); } }, 15000);
+  window.__retry = function(){ fetchData(url, verifNom); };
+  var to = setTimeout(function(){ if(!done){ done = true; if(ctrl) ctrl.abort(); erreurReseau(); } }, 15000);
   var opts = { credentials: "omit" }; if(ctrl) opts.signal = ctrl.signal;
-  fetch(APPS_SCRIPT_URL + "?id=" + encodeURIComponent(gid) + "&t=" + Date.now(), opts)
+  fetch(url, opts)
     .then(function(r){ return r.json(); })
     .then(function(data){
       if(done) return; done = true; clearTimeout(to);
       if(!data || !data.ok || !data.nom){
         return fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");
       }
-      var urlNom = params.get("nom");
-      urlNom = urlNom ? decodeURIComponent(String(urlNom).replace(/\+/g, " ")) : "";
-      if(normKey(urlNom) !== normKey(data.nom)){   // lien trafiqué ou nom absent -> aucune carte
-        return fail('<strong>Invitation non valide</strong>'
-          + '<span class="hint">Ce lien a été modifié ou est incomplet. '
-          + 'Merci d\'utiliser le lien personnel qui vous a été envoyé par les mariés.</span>');
+      if(verifNom){
+        var urlNom = params.get("nom");
+        urlNom = urlNom ? decodeURIComponent(String(urlNom).replace(/\+/g, " ")) : "";
+        if(normKey(urlNom) !== normKey(data.nom)){   // lien trafiqué ou nom absent -> aucune carte
+          return fail('<strong>Invitation non valide</strong>'
+            + '<span class="hint">Ce lien a été modifié ou est incomplet. '
+            + 'Merci d\'utiliser le lien personnel qui vous a été envoyé par les mariés.</span>');
+        }
       }
       render(data);   // affichage depuis les données du serveur (source de vérité)
     })
-    .catch(function(){ if(done) return; done = true; clearTimeout(to); erreurReseau(gid); });
+    .catch(function(){ if(done) return; done = true; clearTimeout(to); erreurReseau(); });
 }
-function erreurReseau(gid){
-  window.__gid = gid;
+// Lien sécurisé (?t=token) : aucune info dans l'URL, aucun nom à comparer.
+function fetchGuestByToken(t){
+  fetchData(APPS_SCRIPT_URL + "?t=" + encodeURIComponent(t) + "&cb=" + Date.now(), false);
+}
+// Ancien lien (?id=…&nom=…) déjà envoyé : on valide id + nom auprès du serveur.
+function fetchGuest(gid){
+  fetchData(APPS_SCRIPT_URL + "?id=" + encodeURIComponent(gid) + "&cb=" + Date.now(), true);
+}
+function erreurReseau(){
   fail('<strong>Connexion impossible</strong>'
      + '<span class="hint">Impossible de charger votre invitation pour le moment. '
      + 'Vérifiez votre connexion internet, puis réessayez.<br>'
      + 'Si vous avez ouvert le lien depuis WhatsApp ou Messenger, ouvrez-le plutôt dans votre navigateur '
      + '(menu ⋯ en haut à droite → « Ouvrir dans le navigateur / Chrome / Safari »).</span>'
-     + '<button class="btn btn-primary retry" onclick="fetchGuest(window.__gid)">Réessayer</button>');
+     + '<button class="btn btn-primary retry" onclick="window.__retry && window.__retry()">Réessayer</button>');
 }
 
 // ---- Démarrage ----
 // Toujours valider auprès du serveur (anti-falsification) : plus de rendu direct depuis l'URL.
-if(APPS_SCRIPT_URL && id){
+// Priorité au lien sécurisé par token (?t=…), sinon ancien lien (?id=…).
+if(APPS_SCRIPT_URL && tok){
+  fetchGuestByToken(tok);
+} else if(APPS_SCRIPT_URL && id){
   fetchGuest(id);
 } else {
   fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");

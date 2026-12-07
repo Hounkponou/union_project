@@ -5,8 +5,9 @@
  * INSTALLATION (une seule fois) :
  *  1. Ouvre le Google Sheet lié à ton formulaire (les réponses).
  *  2. Dans la 1re ligne, AJOUTE ces colonnes (à droite de celles du formulaire) :
- *        ID | Téléphone | Places | Table | Catégorie | Pointé | Heure pointage | Lien invitation | WhatsApp
- *     (« Téléphone » = numéro WhatsApp de l'invité ; « WhatsApp » reçoit le lien d'envoi généré.)
+ *        ID | Token | Téléphone | Places | Table | Catégorie | Pointé | Heure pointage | Lien invitation | WhatsApp
+ *     (« Token » = code du lien sécurisé (ni id ni nom) ; « Téléphone » = n° WhatsApp ;
+ *      « WhatsApp » = lien d'envoi généré.)
  *  3. Menu « Extensions » → « Apps Script », colle TOUT ce fichier, enregistre (💾).
  *  4. RECHARGE le Google Sheet (F5). Un menu « 💍 Mariage » apparaît en haut.
  *  5. Menu « 💍 Mariage » → « Diagnostic » : vérifie que la colonne ID est bien détectée.
@@ -35,7 +36,8 @@ var COL = {          // libellés cherchés (exact d'abord, sinon « contient »
   lien: "lien invitation",
   telecharger: "télécharger",
   tel: "tél",                      // colonne « Téléphone » (numéro WhatsApp de l'invité)
-  wa: "whatsapp"                   // colonne de sortie « WhatsApp » (lien wa.me pré-rempli)
+  wa: "whatsapp",                  // colonne de sortie « WhatsApp » (lien wa.me pré-rempli)
+  token: "token"                   // code opaque du lien sécurisé (ni id ni nom visibles)
 };
 
 /** Menu dédié dans le Sheet (apparaît après rechargement de la page). */
@@ -44,6 +46,7 @@ function onOpen() {
     .addItem("Diagnostic", "diagnostic")
     .addSeparator()
     .addItem("Attribuer les IDs", "attribuerIDs")
+    .addItem("Générer les tokens", "genererTokens")
     .addItem("Générer les liens", "genererLiens")
     .addItem("Générer les messages WhatsApp", "genererWhatsApp")
     .addToUi();
@@ -80,9 +83,10 @@ function doGet(e) {
   var out;
   try {
     if (p.action === "list") out = listGuests_(p.token);
-    else if (!p.id) out = { ok: false, error: "missing id" };
-    else if (p.action === "checkin") out = checkin_(p.id);
-    else out = readGuest_(p.id);
+    else if (p.action === "checkin") out = p.id ? checkin_(p.id) : { ok: false, error: "missing id" };
+    else if (p.t) out = readByToken_(p.t);          // lien sécurisé (?t=…) : ni id ni nom
+    else if (p.id) out = readGuest_(p.id);          // anciens liens (?id=…) : toujours pris en charge
+    else out = { ok: false, error: "missing id" };
   } catch (err) { out = { ok: false, error: String(err) }; }
   var json = JSON.stringify(out);
   if (p.callback)
@@ -132,6 +136,23 @@ function readGuest_(id) {
   return { ok: true, id: id, nom: g(COL.nom), places: g(COL.places), table: g(COL.table),
     categorie: g(COL.categorie), present: g(COL.present), pointe: g(COL.pointe) };
 }
+/** Lecture par token opaque (lien sécurisé). Le token aléatoire EST la preuve :
+ *  impossible à deviner ou à trafiquer → aucun nom à comparer. */
+function readByToken_(tok) {
+  tok = String(tok || "").trim();
+  if (!tok) return { ok: false };
+  var sh = getSheet_(), data = sh.getDataRange().getValues(), headers = data[0];
+  var iTok = idx_(headers, COL.token);
+  if (iTok < 0) return { ok: false, error: "no token column" };
+  for (var r = 1; r < data.length; r++) {
+    if (String(data[r][iTok]).trim() === tok) {
+      var g = function (l) { var i = idx_(headers, l); return i > -1 ? data[r][i] : ""; };
+      return { ok: true, id: g(COL.id), nom: g(COL.nom), places: g(COL.places), table: g(COL.table),
+        categorie: g(COL.categorie), present: g(COL.present), pointe: g(COL.pointe) };
+    }
+  }
+  return { ok: false };
+}
 function checkin_(id) {
   var sh = getSheet_(), headers = sh.getDataRange().getValues()[0];
   var iId = idx_(headers, COL.id);
@@ -159,6 +180,36 @@ function attribuerIDs() {
       sh.getRange(r + 1, iId + 1).setValue("INV-" + ("000" + r).slice(-3)); n++;
     }
   SpreadsheetApp.getUi().alert(n + " identifiant(s) attribué(s) dans la colonne « " + headers[iId] + " ».");
+}
+
+/** Token aléatoire (12 car.), sans caractères ambigus (ni 0/o, ni 1/l). */
+function randToken_() {
+  var c = "abcdefghjkmnpqrstuvwxyz23456789", s = "";
+  for (var i = 0; i < 12; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+  return s;
+}
+
+/**
+ * Attribue un token opaque aux lignes qui ont un ID mais pas encore de token.
+ * Ne touche JAMAIS un token déjà présent (les liens déjà envoyés restent valables).
+ */
+function genererTokens() {
+  var sh = getSheet_(), data = sh.getDataRange().getValues(), headers = data[0];
+  var iId = idx_(headers, COL.id), iTok = idx_(headers, COL.token);
+  if (iTok < 0) { SpreadsheetApp.getUi().alert("⚠️ Ajoute une colonne « Token » dans la 1re ligne, puis relance."); return; }
+  if (iId < 0) { SpreadsheetApp.getUi().alert("⚠️ Colonne « ID » introuvable (lance « Attribuer les IDs » d'abord)."); return; }
+  var used = {};
+  for (var r = 1; r < data.length; r++) { var t = String(data[r][iTok]).trim(); if (t) used[t] = 1; }
+  var n = 0;
+  for (var r = 1; r < data.length; r++) {
+    if (!String(data[r][iId]).trim()) continue;        // pas d'ID → pas de token
+    if (String(data[r][iTok]).trim()) continue;        // token déjà présent → on garde
+    var t; do { t = randToken_(); } while (used[t]);
+    used[t] = 1;
+    sh.getRange(r + 1, iTok + 1).setValue(t); n++;
+  }
+  SpreadsheetApp.getUi().alert(n + " token(s) généré(s) dans la colonne « " + headers[iTok] + " »." +
+    (n ? "\n\nLance ensuite « Générer les liens » pour obtenir les liens sécurisés." : ""));
 }
 
 // ===== WHATSAPP =====
@@ -265,25 +316,33 @@ function genererLiens() {
   var sh = getSheet_(), data = sh.getDataRange().getValues(), headers = data[0];
   var iId = idx_(headers, COL.id), iLien = idx_(headers, COL.lien), iDl = idx_(headers, COL.telecharger);
   var iNom = idx_(headers, COL.nom), iTable = idx_(headers, COL.table),
-      iPlaces = idx_(headers, COL.places), iCat = idx_(headers, COL.categorie);
+      iPlaces = idx_(headers, COL.places), iCat = idx_(headers, COL.categorie), iTok = idx_(headers, COL.token);
   if (iId < 0 || iLien < 0) { SpreadsheetApp.getUi().alert("⚠️ Colonnes « ID » et « Lien invitation » requises (vois « Diagnostic »)."); return; }
   function add(q, cle, i, r) {
     if (i > -1) { var v = String(data[r][i]).trim(); if (v) q += "&" + cle + "=" + encodeURIComponent(v); }
     return q;
   }
-  var n = 0;
+  var n = 0, nTok = 0;
   for (var r = 1; r < data.length; r++) {
     var id = String(data[r][iId]).trim();
-    if (id) {
-      var q = "/?id=" + encodeURIComponent(id);
+    if (!id) continue;
+    var tok = iTok > -1 ? String(data[r][iTok]).trim() : "";
+    var q;
+    if (tok) {
+      q = "/?t=" + encodeURIComponent(tok);          // lien sécurisé : ni id ni nom visibles
+      nTok++;
+    } else {
+      q = "/?id=" + encodeURIComponent(id);          // repli : invité sans token
       q = add(q, "nom", iNom, r);
       q = add(q, "places", iPlaces, r);
       q = add(q, "table", iTable, r);
       q = add(q, "cat", iCat, r);
-      sh.getRange(r + 1, iLien + 1).setValue(INVITATION_URL + q);
-      if (iDl > -1) sh.getRange(r + 1, iDl + 1).setValue(INVITATION_URL + q + "&dl=1");
-      n++;
     }
+    sh.getRange(r + 1, iLien + 1).setValue(INVITATION_URL + q);
+    if (iDl > -1) sh.getRange(r + 1, iDl + 1).setValue(INVITATION_URL + q + "&dl=1");
+    n++;
   }
-  SpreadsheetApp.getUi().alert(n + " lien(s) généré(s)" + (iDl > -1 ? " (+ liens de téléchargement)" : "") + ".");
+  SpreadsheetApp.getUi().alert(n + " lien(s) généré(s)" + (iDl > -1 ? " (+ liens de téléchargement)" : "") +
+    (iTok > -1 ? "\n• " + nTok + " lien(s) sécurisé(s) (token) ; " + (n - nTok) + " sans token (repli id+nom)." :
+      "\n⚠️ Pas de colonne « Token » : liens en clair. Ajoute « Token » puis lance « Générer les tokens »."));
 }
