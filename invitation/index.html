@@ -570,12 +570,6 @@ async function telechargerPDF(){
 document.getElementById("dl-png").addEventListener("click", telechargerPNG);
 document.getElementById("dl-pdf").addEventListener("click", telechargerPDF);
 
-// Normalisation d'un nom pour comparaison (insensible à la casse, aux accents, aux espaces).
-function normName(s){
-  s = String(s || "").toLowerCase();
-  s = s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g, "") : s;
-  return s.replace(/\s+/g, " ").trim();
-}
 // fetch() sans cookies vers Apps Script — anonyme même si le navigateur est connecté
 // à Google (évite le bug « unable to open the file » sur Android multi-comptes).
 // VALIDATION anti-falsification : l'invitation ne s'affiche que si l'id existe dans la
@@ -594,17 +588,11 @@ function fetchGuest(gid){
       if(!data || !data.ok || !data.nom){
         return fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");
       }
-      var urlNom = params.get("nom");
-      if(!urlNom){   // le lien doit porter le nom : empêche la lecture par simple id
-        return fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");
-      }
-      urlNom = decodeURIComponent(String(urlNom).replace(/\+/g, " "));
-      if(normName(urlNom) !== normName(data.nom)){
-        return fail('<strong>Invitation non valide</strong>'
-          + '<span class="hint">Ce lien semble avoir été modifié. '
-          + 'Merci d\'utiliser le lien personnel qui vous a été envoyé par les mariés.</span>');
-      }
-      render(data);   // données du serveur = source de vérité (le nom de l'URL n'est qu'un contrôle)
+      // id valide -> on affiche TOUJOURS les données du serveur (source de vérité).
+      // Un nom trafiqué dans l'URL est donc ignoré : impossible de fabriquer une carte
+      // avec un faux nom. (Pas de comparaison de nom : évite de rejeter un lien légitime
+      // dont le nom a été retouché dans le Sheet après l'envoi.)
+      render(data);
     })
     .catch(function(){ if(done) return; done = true; clearTimeout(to); erreurReseau(gid); });
 }
