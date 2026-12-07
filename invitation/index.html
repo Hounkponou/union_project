@@ -570,6 +570,14 @@ async function telechargerPDF(){
 document.getElementById("dl-png").addEventListener("click", telechargerPNG);
 document.getElementById("dl-pdf").addEventListener("click", telechargerPDF);
 
+// Clé de comparaison d'un nom : minuscules, sans accents, sans espaces ni ponctuation.
+// Très tolérante aux retouches de forme (« M. et Mme », doubles espaces, accents…)
+// mais rejette un vrai faux nom.
+function normKey(s){
+  s = String(s || "").toLowerCase();
+  s = s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g, "") : s;
+  return s.replace(/[^a-z0-9]/g, "");
+}
 // fetch() sans cookies vers Apps Script — anonyme même si le navigateur est connecté
 // à Google (évite le bug « unable to open the file » sur Android multi-comptes).
 // VALIDATION anti-falsification : l'invitation ne s'affiche que si l'id existe dans la
@@ -588,11 +596,14 @@ function fetchGuest(gid){
       if(!data || !data.ok || !data.nom){
         return fail("Invitation introuvable.<br>Merci d'utiliser le lien personnel qui vous a été envoyé.");
       }
-      // id valide -> on affiche TOUJOURS les données du serveur (source de vérité).
-      // Un nom trafiqué dans l'URL est donc ignoré : impossible de fabriquer une carte
-      // avec un faux nom. (Pas de comparaison de nom : évite de rejeter un lien légitime
-      // dont le nom a été retouché dans le Sheet après l'envoi.)
-      render(data);
+      var urlNom = params.get("nom");
+      urlNom = urlNom ? decodeURIComponent(String(urlNom).replace(/\+/g, " ")) : "";
+      if(normKey(urlNom) !== normKey(data.nom)){   // lien trafiqué ou nom absent -> aucune carte
+        return fail('<strong>Invitation non valide</strong>'
+          + '<span class="hint">Ce lien a été modifié ou est incomplet. '
+          + 'Merci d\'utiliser le lien personnel qui vous a été envoyé par les mariés.</span>');
+      }
+      render(data);   // affichage depuis les données du serveur (source de vérité)
     })
     .catch(function(){ if(done) return; done = true; clearTimeout(to); erreurReseau(gid); });
 }
